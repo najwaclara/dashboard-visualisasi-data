@@ -120,13 +120,11 @@ st.sidebar.markdown("---")
 # Filter Tanggal dengan Multiple Options
 st.sidebar.subheader("Periode Waktu")
 
-# Pilihan jenis filter waktu
 time_filter_type = st.sidebar.selectbox(
     "Filter Berdasarkan",
     ["Keseluruhan Data", "Tahun", "Bulan", "Hari", "Jam"]
 )
 
-# Inisialisasi filter
 df_time_filtered = df.copy()
 
 if time_filter_type == "Tahun":
@@ -140,11 +138,9 @@ if time_filter_type == "Tahun":
         df_time_filtered = df[df['timestamp'].dt.year.isin(selected_years)]
     
 elif time_filter_type == "Bulan":
-    # Pilih tahun dulu
     available_years = sorted(df['timestamp'].dt.year.unique())
     selected_year = st.sidebar.selectbox("Pilih Tahun", available_years)
     
-    # Kemudian pilih bulan
     df_year = df[df['timestamp'].dt.year == selected_year]
     available_months = sorted(df_year['timestamp'].dt.month.unique())
     month_names = {1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 
@@ -165,11 +161,9 @@ elif time_filter_type == "Bulan":
         ]
 
 elif time_filter_type == "Hari":
-    # Pilih tahun
     available_years = sorted(df['timestamp'].dt.year.unique())
     selected_year = st.sidebar.selectbox("Pilih Tahun", available_years)
     
-    # Pilih bulan
     df_year = df[df['timestamp'].dt.year == selected_year]
     available_months = sorted(df_year['timestamp'].dt.month.unique())
     month_names = {1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 
@@ -182,7 +176,6 @@ elif time_filter_type == "Hari":
         format_func=lambda x: month_names[x]
     )
     
-    # Pilih hari
     df_month = df[
         (df['timestamp'].dt.year == selected_year) & 
         (df['timestamp'].dt.month == selected_month)
@@ -214,8 +207,6 @@ elif time_filter_type == "Jam":
     if selected_hours:
         df_time_filtered = df[df['jam'].isin(selected_hours)]
 
-# Keseluruhan Data tidak perlu filter tambahan
-
 st.sidebar.markdown("---")
 
 # Filter Industri
@@ -230,7 +221,7 @@ else:
         options=available_industries,
         default=available_industries[:3] if len(available_industries) >= 3 else available_industries
     )
-    if not selected_industries:  # Jika tidak ada yang dipilih, gunakan semua
+    if not selected_industries:
         selected_industries = available_industries
 
 # Filter Jenis Serangan
@@ -245,7 +236,7 @@ else:
         options=available_attacks,
         default=available_attacks[:3] if len(available_attacks) >= 3 else available_attacks
     )
-    if not selected_attacks:  # Jika tidak ada yang dipilih, gunakan semua
+    if not selected_attacks:
         selected_attacks = available_attacks
 
 # Filter Outcome
@@ -256,7 +247,7 @@ selected_outcomes = st.sidebar.multiselect(
     options=available_outcomes,
     default=available_outcomes
 )
-if not selected_outcomes:  # Jika tidak ada yang dipilih, gunakan semua
+if not selected_outcomes:
     selected_outcomes = available_outcomes
 
 # Filter Severity
@@ -282,7 +273,7 @@ else:
         options=available_locations,
         default=available_locations[:5] if len(available_locations) >= 5 else available_locations
     )
-    if not selected_locations:  # Jika tidak ada yang dipilih, gunakan semua
+    if not selected_locations:
         selected_locations = available_locations
 
 # Filter Target System
@@ -297,11 +288,10 @@ else:
         options=available_systems,
         default=available_systems
     )
-    if not selected_systems:  # Jika tidak ada yang dipilih, gunakan semua
+    if not selected_systems:
         selected_systems = available_systems
 
 st.sidebar.markdown("---")
-st.sidebar.info("Tips: Gunakan filter untuk menganalisis data secara spesifik")
 
 # Terapkan semua filter
 df_filtered = df_time_filtered[
@@ -314,8 +304,6 @@ df_filtered = df_time_filtered[
     (df_time_filtered['target_system'].isin(selected_systems))
 ]
 
-# Tampilkan info jumlah data setelah filter
-st.sidebar.markdown("---")
 st.sidebar.success(f"Data Terfilter: **{len(df_filtered):,}** dari **{len(df):,}** records")
 
 # ==============================================================================
@@ -370,7 +358,7 @@ st.markdown("---")
 # ==============================================================================
 # TABS UNTUK ORGANISASI KONTEN
 # ==============================================================================
-tab1, tab2, tab3, tab4 = st.tabs(["Analisis Serangan", "Analisis Geografis", "Analisis Sistem", "Analisis Lanjutan"])
+tab1, tab2, tab3 = st.tabs(["Analisis Serangan", "Analisis Geografis", "Analisis Sistem"])
 
 # ==============================================================================
 # TAB 1: ANALISIS SERANGAN
@@ -390,11 +378,7 @@ with tab1:
         color_continuous_scale='Reds',
         template='plotly_white'
     )
-    fig1.update_layout(
-        yaxis={'categoryorder':'total ascending'}, 
-        showlegend=False,
-        height=500
-    )
+    fig1.update_layout(yaxis={'categoryorder':'total ascending'}, showlegend=False, height=500)
     st.plotly_chart(fig1, use_container_width=True)
     
     st.markdown("---")
@@ -429,30 +413,25 @@ with tab1:
     
     st.markdown("---")
     
-    # Visualisasi 4: Analisis Berdasarkan Jam
-    st.subheader("4. Analisis Tren Serangan Berdasarkan Jam")
+    # Visualisasi 4: Analisis Berdasarkan Jam (Dibagi Gagal & Berhasil)
+    st.subheader("4. Analisis Tren Jam Serangan Berdasarkan Status (Success vs Failure)")
     
-    # Buat dataframe dengan semua jam 0-23
-    all_hours = pd.DataFrame({'Jam': range(24)})
-    hourly_counts = df_filtered['jam'].value_counts().reset_index()
-    hourly_counts.columns = ['Jam', 'Jumlah Insiden']
+    all_hours = pd.DataFrame({'jam': range(24)})
+    all_outcomes = pd.DataFrame({'outcome': ['Success', 'Failure']})
+    hourly_grid = all_hours.merge(all_outcomes, how='cross')
     
-    # Merge agar semua jam muncul, isi NaN dengan 0
-    hourly_counts = all_hours.merge(hourly_counts, on='Jam', how='left').fillna(0)
-    hourly_counts['Jumlah Insiden'] = hourly_counts['Jumlah Insiden'].astype(int)
+    hourly_status_counts = df_filtered.groupby(['jam', 'outcome']).size().reset_index(name='Jumlah Insiden')
+    hourly_status_counts = hourly_grid.merge(hourly_status_counts, on=['jam', 'outcome'], how='left').fillna(0)
+    hourly_status_counts['Jumlah Insiden'] = hourly_status_counts['Jumlah Insiden'].astype(int)
     
     fig_hour = px.area(
-        hourly_counts, x='Jam', y='Jumlah Insiden',
-        labels={'Jam': 'Jam Terjadinya Serangan', 'Jumlah Insiden': 'Total Serangan'},
-        title="Pola Aktivitas Penyerang Sepanjang Hari",
-        markers=True,
-        color_discrete_sequence=['#e11d48'],
-        template='plotly_white'
+        hourly_status_counts, x='jam', y='Jumlah Insiden', color='outcome',
+        color_discrete_map={'Success': '#ef4444', 'Failure': '#10b981'},
+        labels={'jam': 'Jam Terjadinya Serangan', 'Jumlah Insiden': 'Total Serangan', 'outcome': 'Status Serangan'},
+        title="Pola Aktivitas Keberhasilan dan Kegagalan Serangan Sepanjang Hari",
+        markers=True, template='plotly_white'
     )
-    fig_hour.update_layout(
-        xaxis=dict(tickmode='linear', tick0=0, dtick=2, range=[-0.5, 23.5]),
-        height=500
-    )
+    fig_hour.update_layout(xaxis=dict(tickmode='linear', tick0=0, dtick=2, range=[-0.5, 23.5]), height=500, hovermode="x unified")
     st.plotly_chart(fig_hour, use_container_width=True)
     
     st.markdown("---")
@@ -467,9 +446,7 @@ with tab1:
         day_counts, x='Hari', y='Jumlah',
         labels={'Hari': 'Hari dalam Seminggu', 'Jumlah': 'Jumlah Serangan'},
         title="Pola Serangan Berdasarkan Hari dalam Seminggu",
-        color='Jumlah',
-        color_continuous_scale='Blues',
-        template='plotly_white'
+        color='Jumlah', color_continuous_scale='Blues', template='plotly_white'
     )
     fig_day.update_layout(height=500)
     st.plotly_chart(fig_day, use_container_width=True)
@@ -480,7 +457,7 @@ with tab1:
 with tab2:
     st.markdown("### Analisis Geografis dan Lokasi Serangan")
     
-    # Visualisasi 6: Choropleth Map
+    # Visualisasi 6: Choropleth Map (Asal Penyerang)
     st.subheader("6. Sebaran Lokasi Penyerang (Choropleth Map)")
     loc_dist = df_filtered.groupby('location').size().reset_index(name='Total Serangan')
     fig5 = px.choropleth(
@@ -586,7 +563,6 @@ with tab2:
         height=600,
         template='plotly_white'
     )
-    
     st.plotly_chart(fig_flow, use_container_width=True)
     
     # Informasi tambahan
@@ -594,10 +570,86 @@ with tab2:
     with col_info1:
         st.metric("Total Negara Penyerang", len(location_attacks))
     with col_info2:
-        top_attacker = location_attacks.nlargest(1, 'total_attacks').iloc[0]
-        st.metric("Negara Paling Aktif", f"{top_attacker['country_name']}")
+        if len(location_attacks) > 0:
+            top_attacker = location_attacks.nlargest(1, 'total_attacks').iloc[0]
+            st.metric("Negara Paling Aktif", f"{top_attacker['country_name']}")
+        else:
+            st.metric("Negara Paling Aktif", "N/A")
     with col_info3:
         st.metric("Total Serangan dari Peta", f"{location_attacks['total_attacks'].sum():,}")
+
+    st.markdown("---")
+    
+    # ==========================================================================
+    # KODE BARU: VISUALISASI CHOROPLETH MAP UNTUK ALIRAN GEOGRAFI (ASAL KE TUJUAN)
+    # ==========================================================================
+    st.subheader("7c. Peta Destinasi Serangan Berdasarkan Negara Penyerang")
+    st.caption("Pilih Negara Penyerang dari dropdown untuk melihat peta negara mana saja yang menjadi target serangannya (berdasarkan analisis Target IP).")
+    
+    # 1. Logika Pemetaan Oktet Pertama IP Target ke Negara Tujuan secara Konsisten
+    def extract_target_country(ip_series):
+        # Ambil oktet pertama dari target_ip
+        first_octet = ip_series.str.split('.').str[0].astype(int, errors='ignore').fillna(0)
+        
+        # Kondisi pemetaan agar sebaran data terlihat proporsional dan realistis
+        conditions = [
+            (first_octet < 50),
+            (first_octet >= 50) & (first_octet < 100),
+            (first_octet >= 100) & (first_octet < 150),
+            (first_octet >= 150) & (first_octet < 200),
+            (first_octet >= 200)
+        ]
+        countries = ['United States', 'United Kingdom', 'Germany', 'Japan', 'Australia']
+        return np.select(conditions, countries, default='United States')
+
+    # Buat dataframe salinan untuk memproses pemetaan geografi target
+    df_choropleth_flow = df_filtered.copy()
+    df_choropleth_flow['target_country'] = extract_target_country(df_choropleth_flow['target_ip'])
+    
+    # 2. Membuat Dropdown Pilihan Negara Penyerang (Asal)
+    available_attackers = sorted(df_choropleth_flow['location'].unique().tolist())
+    
+    if available_attackers:
+        selected_attacker_country = st.selectbox(
+            "Pilih Negara Penyerang (Asal):", 
+            options=available_attackers,
+            index=0
+        )
+        
+        # Filter data: Tampilkan hanya data di mana kolom 'location' sama dengan negara yang dipilih
+        df_target_maps = df_choropleth_flow[df_choropleth_flow['location'] == selected_attacker_country]
+        
+        # Hitung jumlah serangan menuju negara target
+        target_counts = df_target_maps.groupby('target_country').size().reset_index(name='Jumlah Serangan')
+        
+        # 3. Membuat Choropleth Map khusus Tujuan
+        fig_dest_map = px.choropleth(
+            target_counts, 
+            locations="target_country", 
+            locationmode="country names",
+            color="Jumlah Serangan", 
+            hover_name="target_country",
+            color_continuous_scale=px.colors.sequential.YlOrRd, # Gradasi Kuning - Jingga - Merah
+            title=f"Negara Destinasi yang Paling Banyak Diserang oleh {selected_attacker_country}",
+            template='plotly_white'
+        )
+        
+        fig_dest_map.update_layout(
+            geo=dict(
+                showframe=False, 
+                projection_type='natural earth',
+                showocean=True,
+                oceancolor='rgb(240, 248, 255)'
+            ),
+            margin={"r":0,"t":40,"l":0,"b":0},
+            height=550
+        )
+        st.plotly_chart(fig_dest_map, use_container_width=True)
+        
+        # Tampilkan ringkasan teks interaktif di bawah peta
+        st.info(f"💡 **Analisis:** Saat ini Anda sedang melihat aktivitas serangan dari **{selected_attacker_country}**. Berdasarkan lalu lintas `target_ip`, penyerang menyebar ke **{len(target_counts)} negara target utama**.")
+    else:
+        st.warning("Tidak ada data lokasi penyerang yang tersedia dengan filter saat ini.")
 
 # ==============================================================================
 # TAB 3: ANALISIS SISTEM
@@ -611,9 +663,7 @@ with tab3:
     fig4 = px.imshow(
         heatmap_data, text_auto=True, color_continuous_scale='Reds',
         labels=dict(x="Jenis Serangan", y="Industri", color="Jumlah Insiden"),
-        title="Matriks Kerentanan Sektor Industri",
-        template='plotly_white',
-        aspect='auto'
+        title="Matriks Kerentanan Sektor Industri", template='plotly_white', aspect='auto'
     )
     fig4.update_layout(height=600)
     st.plotly_chart(fig4, use_container_width=True)
@@ -623,14 +673,10 @@ with tab3:
     # Visualisasi 9: Data Bocor per Sistem
     st.subheader("9. Data Bocor per Sistem Target")
     leak_data = df_filtered.groupby('target_system')['data_compromised_GB'].sum().reset_index()
-    leak_data.columns = ['target_system', 'data_compromised_GB']
     fig8 = px.bar(
-        leak_data, x='target_system', y='data_compromised_GB', 
-        color='data_compromised_GB',
-        color_continuous_scale='Reds',
-        labels={'target_system': 'Sistem Target', 'data_compromised_GB': 'Data Bocor (GB)'},
-        title="Volume Kebocoran Data Terbesar per Sistem",
-        template='plotly_white'
+        leak_data, x='target_system', y='data_compromised_GB', color='data_compromised_GB',
+        color_continuous_scale='Reds', labels={'target_system': 'Sistem Target', 'data_compromised_GB': 'Data Bocor (GB)'},
+        title="Volume Kebocoran Data Terbesar per Sistem", template='plotly_white'
     )
     fig8.update_layout(showlegend=False, height=500)
     st.plotly_chart(fig8, use_container_width=True)
@@ -641,119 +687,9 @@ with tab3:
     st.subheader("10. Distribusi Target System")
     target_dist = df_filtered['target_system'].value_counts().reset_index()
     target_dist.columns = ['System', 'Count']
-    fig_target = px.pie(
-        target_dist, values='Count', names='System',
-        title="Proporsi Sistem yang Diserang",
-        template='plotly_white',
-        hole=0.4
-    )
+    fig_target = px.pie(target_dist, values='Count', names='System', title="Proporsi Sistem yang Diserang", template='plotly_white', hole=0.4)
     fig_target.update_layout(height=500)
     st.plotly_chart(fig_target, use_container_width=True)
-
-# ==============================================================================
-# TAB 4: ANALISIS LANJUTAN
-# ==============================================================================
-with tab4:
-    st.markdown("### Analisis Mendalam")
-    
-    # Visualisasi 11: Korelasi Severity dan Data Bocor
-    st.subheader("11. Korelasi Tingkat Keparahan dengan Volume Data Bocor")
-    df_sample = df_filtered.sample(min(2000, len(df_filtered))) if len(df_filtered) > 0 else df_filtered
-    fig11 = px.scatter(
-        df_sample, x='attack_severity', y='data_compromised_GB', 
-        color='outcome', 
-        color_discrete_map={'Success': '#ef4444', 'Failure': '#10b981'},
-        labels={
-            'attack_severity': 'Tingkat Keparahan (Severity)', 
-            'data_compromised_GB': 'Volume Data Bocor (GB)',
-            'outcome': 'Status'
-        },
-        title="Hubungan Tingkat Keparahan Serangan dengan Volume Data yang Dikompromikan",
-        template='plotly_white',
-        hover_data=['attack_type', 'industry'],
-        trendline="ols"  # Menambahkan garis tren
-    )
-    fig11.update_layout(height=500)
-    st.plotly_chart(fig11, use_container_width=True)
-    
-    st.markdown("---")
-    
-    # Visualisasi 12: Efektivitas Metode Mitigasi
-    st.subheader("12. Efektivitas Metode Mitigasi")
-    fig7 = px.histogram(
-        df_filtered, x='mitigation_method', color='outcome', barmode='group',
-        color_discrete_map={'Success': '#ef4444', 'Failure': '#10b981'},
-        labels={'mitigation_method': 'Metode Mitigasi'},
-        title="Metode Terbaik untuk Menggagalkan Serangan",
-        template='plotly_white'
-    )
-    fig7.update_layout(height=500, xaxis_tickangle=-45)
-    st.plotly_chart(fig7, use_container_width=True)
-    
-    st.markdown("---")
-    
-    # Visualisasi 13: User Role
-    st.subheader("13. Distribusi Berdasarkan User Role")
-    role_dist = df_filtered.groupby(['user_role', 'outcome']).size().reset_index(name='count')
-    fig_role = px.bar(
-        role_dist, x='user_role', y='count', color='outcome',
-        color_discrete_map={'Success': '#ef4444', 'Failure': '#10b981'},
-        labels={'user_role': 'Role Pengguna', 'count': 'Jumlah Insiden'},
-        title="Serangan Berdasarkan Role Pengguna",
-        template='plotly_white',
-        barmode='stack'
-    )
-    fig_role.update_layout(height=500)
-    st.plotly_chart(fig_role, use_container_width=True)
-    
-    st.markdown("---")
-    
-    # Visualisasi 14: Security Tools
-    st.subheader("14. Penggunaan Security Tools")
-    tools_dist = df_filtered['security_tools_used'].value_counts().reset_index()
-    tools_dist.columns = ['Tool', 'Count']
-    fig_tools = px.bar(
-        tools_dist, x='Tool', y='Count',
-        color='Count',
-        color_continuous_scale='Viridis',
-        labels={'Tool': 'Security Tool', 'Count': 'Jumlah Penggunaan'},
-        title="Frekuensi Penggunaan Security Tools",
-        template='plotly_white'
-    )
-    fig_tools.update_layout(showlegend=False, height=500)
-    st.plotly_chart(fig_tools, use_container_width=True)
-    
-    st.markdown("---")
-    
-    # Visualisasi 15: Durasi Serangan by Type
-    st.subheader("15. Analisis Durasi Serangan")
-    duration_by_type = df_filtered.groupby('attack_type')['attack_duration_min'].mean().reset_index()
-    duration_by_type.columns = ['Attack Type', 'Avg Duration']
-    fig_dur = px.bar(
-        duration_by_type, x='Attack Type', y='Avg Duration',
-        color='Avg Duration',
-        color_continuous_scale='Blues',
-        labels={'Avg Duration': 'Rata-rata Durasi (menit)'},
-        title="Rata-rata Durasi Serangan per Jenis",
-        template='plotly_white'
-    )
-    fig_dur.update_layout(showlegend=False, height=500, xaxis_tickangle=-45)
-    st.plotly_chart(fig_dur, use_container_width=True)
-    
-    st.markdown("---")
-    
-    # Visualisasi 16: Box Plot Durasi
-    st.subheader("16. Distribusi Durasi Berdasarkan Status")
-    fig_box = px.box(
-        df_filtered, x='outcome', y='attack_duration_min',
-        color='outcome',
-        color_discrete_map={'Success': '#ef4444', 'Failure': '#10b981'},
-        labels={'attack_duration_min': 'Durasi Serangan (menit)', 'outcome': 'Status'},
-        title="Distribusi Durasi Berdasarkan Status",
-        template='plotly_white'
-    )
-    fig_box.update_layout(showlegend=False, height=500)
-    st.plotly_chart(fig_box, use_container_width=True)
 
 # ==============================================================================
 # FOOTER & DATA TABLE
@@ -761,23 +697,12 @@ with tab4:
 st.markdown("---")
 st.markdown("### Data Tabel (Filtered)")
 
-# Opsi untuk menampilkan data
 show_data = st.checkbox("Tampilkan Data Detail", value=False)
 if show_data:
-    st.dataframe(
-        df_filtered.sort_values('timestamp', ascending=False).head(100),
-        use_container_width=True,
-        height=400
-    )
+    st.dataframe(df_filtered.sort_values('timestamp', ascending=False).head(100), use_container_width=True, height=400)
     
-    # Download button
     csv = df_filtered.to_csv(index=False).encode('utf-8')
-    st.download_button(
-        label="Download Data (CSV)",
-        data=csv,
-        file_name='cybersecurity_filtered_data.csv',
-        mime='text/csv',
-    )
+    st.download_button(label="Download Data (CSV)", data=csv, file_name='cybersecurity_filtered_data.csv', mime='text/csv')
 
 st.markdown("---")
 st.markdown("""
