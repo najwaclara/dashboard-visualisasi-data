@@ -1,65 +1,486 @@
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime, timedelta
 import numpy as np
+import pydeck as pdk
 
 # 1. Konfigurasi Halaman Streamlit
 st.set_page_config(
-    page_title="Dashboard UAS Visualisasi Data", 
+    page_title="Cybersecurity Dashboard", 
+    page_icon="🛡️",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded"  # Sidebar always open by default
 )
 
-# Custom CSS untuk styling yang lebih baik
+# Custom CSS - Professional Dark Theme
 st.markdown("""
 <style>
-    .main-header {
-        font-size: 2.5rem;
-        font-weight: 700;
-        color: #1e40af;
-        text-align: center;
-        margin-bottom: 0.5rem;
+    /* Import Google Fonts */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    
+    /* ============================================
+       FORCE DARK THEME - OVERRIDE EVERYTHING
+       ============================================ */
+    [data-testid="stAppViewContainer"],
+    [data-testid="stApp"],
+    .main,
+    body {
+        background: linear-gradient(135deg, #0b1437 0%, #1a2947 50%, #0f1a36 100%) !important;
+        color: #e0e7ff !important;
     }
-    .sub-header {
-        font-size: 1.1rem;
-        color: #64748b;
-        text-align: center;
-        margin-bottom: 2rem;
+    
+    /* Override Streamlit default theme */
+    :root {
+        --background-color: #0b1437 !important;
+        --secondary-background-color: #1a2947 !important;
+        --text-color: #e0e7ff !important;
     }
-    .metric-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 1.5rem;
-        border-radius: 10px;
-        color: white;
-        text-align: center;
+    
+    /* Force all backgrounds */
+    [data-testid="stSidebar"],
+    section[data-testid="stSidebar"],
+    .main .block-container {
+        background-color: transparent !important;
     }
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 24px;
+    
+    /* Global Font */
+    html, body, * {
+        font-family: 'Inter', -apple-system, sans-serif !important;
     }
-    .stTabs [data-baseweb="tab"] {
-        height: 50px;
-        padding: 0px 24px;
-        background-color: #f1f5f9;
-        border-radius: 10px 10px 0px 0px;
+    
+    /* Main Container */
+    .main .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 3rem;
+        max-width: 100%;
     }
-    .stTabs [aria-selected="true"] {
-        background-color: #3b82f6;
-        color: white;
+    
+    /* Hide Streamlit branding */
+    #MainMenu, footer, header[data-testid="stHeader"] {
+        visibility: hidden !important;
+        display: none !important;
+        height: 0 !important;
     }
+    
+    /* ========================================
+       SIDEBAR TOGGLE BUTTON - DOUBLE CHEVRON
+       ======================================== */
+    /* Target both collapsed and base control */
+    button[data-testid="collapsedControl"],
+    button[data-testid="baseButton-header"],
+    button[kind="header"] {
+        display: flex !important;
+        visibility: visible !important;
+        position: fixed !important;
+        left: 0 !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 0 12px 12px 0 !important;
+        padding: 20px 14px !important;
+        box-shadow: 4px 0 20px rgba(37, 99, 235, 0.7) !important;
+        transition: all 0.3s ease !important;
+        z-index: 999999 !important;
+        width: auto !important;
+        height: auto !important;
+        min-width: auto !important;
+        min-height: auto !important;
+        align-items: center !important;
+        justify-content: center !important;
+        opacity: 1 !important;
+        pointer-events: all !important;
+    }
+    
+    button[data-testid="collapsedControl"]:hover,
+    button[data-testid="baseButton-header"]:hover,
+    button[kind="header"]:hover {
+        background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%) !important;
+        box-shadow: 6px 0 28px rgba(37, 99, 235, 0.9) !important;
+        padding-right: 18px !important;
+        transform: translateY(-50%) scale(1.05) !important;
+    }
+    
+    /* Hide default icon in ALL possible buttons */
+    button[data-testid="collapsedControl"] svg,
+    button[data-testid="baseButton-header"] svg,
+    button[kind="header"] svg,
+    button[data-testid="collapsedControl"] img,
+    button[data-testid="baseButton-header"] img,
+    button[kind="header"] img {
+        display: none !important;
+        opacity: 0 !important;
+    }
+    
+    /* Create double chevron (>>) icon */
+    button[data-testid="collapsedControl"]::before,
+    button[data-testid="baseButton-header"]::before,
+    button[kind="header"]::before {
+        content: '››' !important;
+        display: flex !important;
+        font-size: 28px !important;
+        font-weight: 900 !important;
+        color: white !important;
+        line-height: 1 !important;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.4) !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    
+    /* Force display when sidebar collapsed */
+    [data-testid="stSidebar"][aria-expanded="false"] ~ * button[data-testid="collapsedControl"],
+    [data-testid="stSidebar"][aria-expanded="false"] ~ * button[data-testid="baseButton-header"],
+    [data-testid="collapsedControl"],
+    button[data-testid="baseButton-header"] {
+        display: flex !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: all !important;
+    }
+    
+    /* ========================================
+       MAIN TITLE - WHITE SOLID
+       ======================================== */
+    .dashboard-title {
+        font-size: 3.5rem !important;
+        font-weight: 900 !important;
+        color: #ffffff !important;
+        text-align: center !important;
+        margin: 2rem 0 3rem 0 !important;
+        letter-spacing: 2px !important;
+        text-transform: uppercase !important;
+        text-shadow: 0 0 40px rgba(59, 130, 246, 0.8), 0 0 80px rgba(59, 130, 246, 0.4);
+        line-height: 1.2 !important;
+    }
+    
+    /* ========================================
+       SIDEBAR STYLING
+       ======================================== */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #0f1c2e 0%, #1a2942 100%) !important;
+        border-right: 1px solid rgba(59, 130, 246, 0.3) !important;
+    }
+    
+    section[data-testid="stSidebar"] > div {
+        background: transparent !important;
+    }
+    
+    /* Sidebar Title */
+    section[data-testid="stSidebar"] h1 {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 1.5rem !important;
+        margin-bottom: 1.5rem !important;
+        padding-bottom: 0.75rem !important;
+        border-bottom: 2px solid rgba(59, 130, 246, 0.4) !important;
+    }
+    
+    /* Sidebar Headers */
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] .stMarkdown h2,
+    section[data-testid="stSidebar"] .stMarkdown h3 {
+        color: #f1f5f9 !important;
+        font-weight: 600 !important;
+        font-size: 1.05rem !important;
+        margin-top: 1.5rem !important;
+        margin-bottom: 0.75rem !important;
+    }
+    
+    /* Sidebar Labels */
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] .stMarkdown p,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] div {
+        color: #ffffff !important;
+        font-weight: 500 !important;
+        font-size: 0.95rem !important;
+    }
+    
+    /* Sidebar Success/Info Messages */
+    section[data-testid="stSidebar"] .stSuccess,
+    section[data-testid="stSidebar"] .element-container .stSuccess {
+        background: rgba(16, 185, 129, 0.2) !important;
+        color: #6ee7b7 !important;
+        border-left: 4px solid #10b981 !important;
+        border-radius: 6px !important;
+        padding: 0.75rem !important;
+    }
+    
+    section[data-testid="stSidebar"] .stSuccess p {
+        color: #6ee7b7 !important;
+        font-weight: 600 !important;
+    }
+    
+    /* ========================================
+       METRIC CARDS
+       ======================================== */
     div[data-testid="metric-container"] {
-        background-color: #f8fafc;
-        border: 1px solid #e2e8f0;
-        padding: 15px;
-        border-radius: 10px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        background: linear-gradient(135deg, rgba(30, 58, 138, 0.3) 0%, rgba(59, 130, 246, 0.2) 100%);
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        padding: 24px 20px;
+        border-radius: 14px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(12px);
+    }
+    
+    div[data-testid="metric-container"]:hover {
+        background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(59, 130, 246, 0.3) 100%);
+        box-shadow: 0 8px 32px rgba(59, 130, 246, 0.4);
+        transform: translateY(-4px);
+        border-color: rgba(59, 130, 246, 0.6);
+    }
+    
+    div[data-testid="metric-container"] label {
+        font-weight: 700 !important;
+        color: #ffffff !important;
+        font-size: 0.7rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 1.5px !important;
+    }
+    
+    div[data-testid="metric-container"] [data-testid="stMetricValue"] {
+        font-size: 2.3rem !important;
+        font-weight: 800 !important;
+        color: #ffffff !important;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    
+    div[data-testid="metric-container"] [data-testid="stMetricDelta"] {
+        color: #60a5fa !important;
+        font-weight: 600 !important;
+        font-size: 0.9rem !important;
+    }
+    
+    /* ========================================
+       SECTION HEADERS & TEXT
+       ======================================== */
+    .main h3,
+    .main .stMarkdown h3 {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 1.7rem !important;
+        margin-top: 3rem !important;
+        margin-bottom: 2rem !important;
+        padding-bottom: 0.75rem !important;
+        border-bottom: 3px solid rgba(59, 130, 246, 0.5) !important;
+        text-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+    }
+    
+    .main h2,
+    .main .stMarkdown h2 {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 1.3rem !important;
+        margin-top: 2rem !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    /* Main Content Text - ALL WHITE */
+    .main p,
+    .main span,
+    .main label,
+    .main .stMarkdown p,
+    .main div {
+        color: #ffffff !important;
+        font-weight: 400 !important;
+    }
+    
+    /* Caption Text */
+    .main .caption,
+    .main [data-testid="stCaptionContainer"],
+    .main [data-testid="stCaptionContainer"] p {
+        color: #ffffff !important;
+        font-size: 0.9rem !important;
+    }
+    
+    /* Plotly Chart Text */
+    .main .plotly,
+    .main .js-plotly-plot {
+        color: #ffffff !important;
+    }
+    
+    /* ========================================
+       TABS
+       ======================================== */
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 14px;
+        background-color: transparent;
+        padding-bottom: 2rem;
+    }
+    
+    .stTabs [data-baseweb="tab"] {
+        height: 54px;
+        padding: 0 36px;
+        background: rgba(30, 58, 138, 0.3);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 12px;
+        color: #ffffff !important;
+        font-weight: 600;
+        font-size: 1.05rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stTabs [data-baseweb="tab"]:hover {
+        background: rgba(30, 58, 138, 0.5);
+        border-color: rgba(59, 130, 246, 0.5);
+        color: #ffffff !important;
+    }
+    
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        color: #ffffff !important;
+        border: 1px solid rgba(59, 130, 246, 0.6);
+        box-shadow: 0 4px 20px rgba(59, 130, 246, 0.6);
+    }
+    
+    /* ========================================
+       BUTTONS
+       ======================================== */
+    .stButton > button,
+    .stDownloadButton > button {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%) !important;
+        color: white !important;
+        border: 1px solid rgba(59, 130, 246, 0.4) !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        padding: 0.75rem 2.5rem !important;
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4) !important;
+        transition: all 0.3s ease !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+    }
+    
+    .stButton > button:hover,
+    .stDownloadButton > button:hover {
+        background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+        box-shadow: 0 6px 24px rgba(59, 130, 246, 0.6) !important;
+        transform: translateY(-2px) !important;
+    }
+    
+    /* ========================================
+       DIVIDERS & MISC
+       ======================================== */
+    hr {
+        margin: 3rem 0 !important;
+        border: none !important;
+        border-top: 1px solid rgba(59, 130, 246, 0.3) !important;
+    }
+    
+    /* Alert Boxes */
+    .stSuccess {
+        background: rgba(16, 185, 129, 0.2) !important;
+        color: #6ee7b7 !important;
+        border-left: 4px solid #10b981 !important;
+        border-radius: 8px !important;
+    }
+    
+    .stInfo {
+        background: rgba(59, 130, 246, 0.2) !important;
+        color: #93c5fd !important;
+        border-left: 4px solid #3b82f6 !important;
+        border-radius: 8px !important;
+    }
+    
+    .stWarning {
+        background: rgba(245, 158, 11, 0.2) !important;
+        color: #fcd34d !important;
+        border-left: 4px solid #f59e0b !important;
+        border-radius: 8px !important;
+    }
+    
+    /* Checkbox */
+    .stCheckbox label,
+    .stCheckbox span,
+    .stCheckbox p {
+        color: #ffffff !important;
+        font-weight: 500 !important;
+        font-size: 1rem !important;
+    }
+    
+    /* Selectbox, Multiselect, Input labels */
+    .stSelectbox label,
+    .stMultiSelect label,
+    .stTextInput label,
+    .stNumberInput label,
+    .stSlider label {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+    
+    /* Tab labels */
+    .stTabs [data-baseweb="tab"] {
+        color: #ffffff !important;
+    }
+    
+    .stTabs [data-baseweb="tab"]:hover {
+        color: #ffffff !important;
+    }
+    
+    .stTabs [aria-selected="true"] {
+        color: #ffffff !important;
+    }
+    
+    /* Dataframe */
+    .dataframe {
+        background-color: rgba(30, 58, 138, 0.2) !important;
+        color: #e2e8f0 !important;
+        border: 1px solid rgba(59, 130, 246, 0.3) !important;
     }
 </style>
+
+<script>
+// Force sidebar toggle button to always be visible
+(function() {
+    // Function to ensure toggle button is visible
+    function ensureToggleButtonVisible() {
+        // Find all possible toggle button selectors
+        const selectors = [
+            'button[data-testid="collapsedControl"]',
+            'button[data-testid="baseButton-header"]',
+            'button[kind="header"]'
+        ];
+        
+        selectors.forEach(selector => {
+            const buttons = document.querySelectorAll(selector);
+            buttons.forEach(button => {
+                if (button) {
+                    button.style.display = 'flex';
+                    button.style.visibility = 'visible';
+                    button.style.opacity = '1';
+                    button.style.pointerEvents = 'all';
+                }
+            });
+        });
+    }
+    
+    // Run immediately
+    ensureToggleButtonVisible();
+    
+    // Run after a short delay
+    setTimeout(ensureToggleButtonVisible, 100);
+    setTimeout(ensureToggleButtonVisible, 500);
+    setTimeout(ensureToggleButtonVisible, 1000);
+    
+    // Run on any DOM mutations
+    const observer = new MutationObserver(ensureToggleButtonVisible);
+    observer.observe(document.body, { 
+        childList: true, 
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'class', 'aria-expanded']
+    });
+})();
+</script>
 """, unsafe_allow_html=True)
 
-st.markdown('<p class="main-header">Dashboard Analisis Insiden Cybersecurity</p>', unsafe_allow_html=True)
-st.markdown('<p class="sub-header">Analisis komprehensif data insiden siber dengan visualisasi interaktif</p>', unsafe_allow_html=True)
+st.markdown('<h1 class="dashboard-title">🛡️ CYBERSECURITY ANALYTICS</h1>', unsafe_allow_html=True)
 
 # 2. Memuat Data & Ekstraksi Komponen Waktu
 @st.cache_data
@@ -114,7 +535,7 @@ except Exception as e:
     st.stop()
 
 # 3. Sidebar untuk Filter Interaktif yang Lengkap
-st.sidebar.title("Panel Kontrol Filter")
+st.sidebar.title("Panel Kontrol")
 st.sidebar.markdown("---")
 
 # Filter Tanggal dengan Multiple Options
@@ -340,7 +761,7 @@ with metric_col3:
 with metric_col4:
     avg_response_time = df_filtered['response_time_min'].mean()
     st.metric(
-        label="Rata-rata Response Time",
+        label="Response Time",
         value=f"{avg_response_time:.0f} min",
         delta=f"Max: {df_filtered['response_time_min'].max():.0f} min"
     )
@@ -375,10 +796,17 @@ with tab1:
         labels={'count': 'Jumlah Insiden', 'attack_type': 'Jenis Serangan'},
         title="Jenis Serangan Paling Sering Terjadi", 
         color='count',
-        color_continuous_scale='Reds',
-        template='plotly_white'
+        color_continuous_scale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
+        template='plotly_dark'
     )
-    fig1.update_layout(yaxis={'categoryorder':'total ascending'}, showlegend=False, height=500)
+    fig1.update_layout(
+        yaxis={'categoryorder':'total ascending'}, 
+        showlegend=False, 
+        height=500,
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        plot_bgcolor='rgba(15, 23, 42, 0.4)',
+        font=dict(color='#e2e8f0')
+    )
     st.plotly_chart(fig1, use_container_width=True)
     
     st.markdown("---")
@@ -387,12 +815,17 @@ with tab1:
     st.subheader("2. Tingkat Keberhasilan Serangan per Jenis")
     fig2 = px.histogram(
         df_filtered, x='attack_type', color='outcome', barmode='stack',
-        color_discrete_map={'Success': '#ef4444', 'Failure': '#10b981'},
+        color_discrete_map={'Success': '#ef4444', 'Failure': '#3b82f6'},
         labels={'attack_type': 'Jenis Serangan', 'count': 'Jumlah Insiden'},
         title="Proporsi Keberhasilan Serangan (Success vs Failure)",
-        template='plotly_white'
+        template='plotly_dark'
     )
-    fig2.update_layout(height=500)
+    fig2.update_layout(
+        height=500,
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        plot_bgcolor='rgba(15, 23, 42, 0.4)',
+        font=dict(color='#e2e8f0')
+    )
     st.plotly_chart(fig2, use_container_width=True)
     
     st.markdown("---")
@@ -404,11 +837,20 @@ with tab1:
         df_trend, x='timestamp', y='jumlah_serangan', 
         labels={'timestamp': 'Waktu (Mingguan)', 'jumlah_serangan': 'Jumlah Serangan'},
         title="Pola Tren Serangan dari Waktu ke Waktu",
-        template='plotly_white',
+        template='plotly_dark',
         markers=True
     )
-    fig3.update_traces(line_color='#3b82f6', line_width=3)
-    fig3.update_layout(height=500)
+    fig3.update_traces(
+        line_color='#60a5fa', 
+        line_width=3, 
+        marker=dict(size=8, color='#3b82f6', line=dict(width=2, color='#1e3a8a'))
+    )
+    fig3.update_layout(
+        height=500,
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        plot_bgcolor='rgba(15, 23, 42, 0.4)',
+        font=dict(color='#e2e8f0')
+    )
     st.plotly_chart(fig3, use_container_width=True)
     
     st.markdown("---")
@@ -426,12 +868,19 @@ with tab1:
     
     fig_hour = px.area(
         hourly_status_counts, x='jam', y='Jumlah Insiden', color='outcome',
-        color_discrete_map={'Success': '#ef4444', 'Failure': '#10b981'},
+        color_discrete_map={'Success': '#ef4444', 'Failure': '#3b82f6'},
         labels={'jam': 'Jam Terjadinya Serangan', 'Jumlah Insiden': 'Total Serangan', 'outcome': 'Status Serangan'},
         title="Pola Aktivitas Keberhasilan dan Kegagalan Serangan Sepanjang Hari",
-        markers=True, template='plotly_white'
+        markers=True, template='plotly_dark'
     )
-    fig_hour.update_layout(xaxis=dict(tickmode='linear', tick0=0, dtick=2, range=[-0.5, 23.5]), height=500, hovermode="x unified")
+    fig_hour.update_layout(
+        xaxis=dict(tickmode='linear', tick0=0, dtick=2, range=[-0.5, 23.5]), 
+        height=500, 
+        hovermode="x unified",
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        plot_bgcolor='rgba(15, 23, 42, 0.4)',
+        font=dict(color='#e2e8f0')
+    )
     st.plotly_chart(fig_hour, use_container_width=True)
     
     st.markdown("---")
@@ -446,9 +895,16 @@ with tab1:
         day_counts, x='Hari', y='Jumlah',
         labels={'Hari': 'Hari dalam Seminggu', 'Jumlah': 'Jumlah Serangan'},
         title="Pola Serangan Berdasarkan Hari dalam Seminggu",
-        color='Jumlah', color_continuous_scale='Blues', template='plotly_white'
+        color='Jumlah', 
+        color_continuous_scale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']], 
+        template='plotly_dark'
     )
-    fig_day.update_layout(height=500)
+    fig_day.update_layout(
+        height=500,
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        plot_bgcolor='rgba(15, 23, 42, 0.4)',
+        font=dict(color='#e2e8f0')
+    )
     st.plotly_chart(fig_day, use_container_width=True)
 
 # ==============================================================================
@@ -463,14 +919,26 @@ with tab2:
     fig5 = px.choropleth(
         loc_dist, locations="location", locationmode="country names",
         color="Total Serangan", hover_name="location",
-        color_continuous_scale=px.colors.sequential.Reds,
+        color_continuous_scale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
         title="Peta Geografis Asal Negara Serangan",
-        template='plotly_white'
+        template='plotly_dark'
     )
     fig5.update_layout(
-        geo=dict(showframe=False, projection_type='natural earth'),
+        geo=dict(
+            showframe=False, 
+            projection_type='natural earth',
+            bgcolor='rgba(15, 23, 42, 0.4)',
+            showocean=True,
+            oceancolor='#0f172a',
+            showlakes=True,
+            lakecolor='#0f172a',
+            showcountries=True,
+            countrycolor='#334155'
+        ),
         margin={"r":0,"t":40,"l":0,"b":0},
-        height=600
+        height=600,
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        font=dict(color='#e2e8f0')
     )
     st.plotly_chart(fig5, use_container_width=True)
     
@@ -484,13 +952,16 @@ with tab2:
     fig_top_loc = px.bar(
         top_locations, y='Lokasi', x='Jumlah', orientation='h',
         color='Jumlah',
-        color_continuous_scale='Oranges',
-        template='plotly_white'
+        color_continuous_scale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
+        template='plotly_dark'
     )
     fig_top_loc.update_layout(
         showlegend=False,
         height=500,
-        yaxis={'categoryorder':'total ascending'}
+        yaxis={'categoryorder':'total ascending'},
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        plot_bgcolor='rgba(15, 23, 42, 0.4)',
+        font=dict(color='#e2e8f0')
     )
     st.plotly_chart(fig_top_loc, use_container_width=True)
     
@@ -537,10 +1008,10 @@ with tab2:
         marker=dict(
             size=location_attacks['total_attacks'] / location_attacks['total_attacks'].max() * 50 + 10,
             color=location_attacks['total_attacks'],
-            colorscale='Reds',
+            colorscale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
             showscale=True,
-            colorbar=dict(title="Jumlah<br>Serangan"),
-            line=dict(width=1, color='darkred'),
+            colorbar=dict(title="Jumlah<br>Serangan", bgcolor='rgba(30, 41, 59, 0.8)', bordercolor='#334155', borderwidth=1),
+            line=dict(width=1, color='#60a5fa'),
             sizemode='diameter'
         ),
         hovertemplate='%{text}<extra></extra>',
@@ -553,15 +1024,18 @@ with tab2:
         geo=dict(
             projection_type='natural earth',
             showland=True,
-            landcolor='rgb(243, 243, 243)',
-            coastlinecolor='rgb(204, 204, 204)',
+            landcolor='#1e293b',
+            coastlinecolor='#334155',
             showocean=True,
-            oceancolor='rgb(230, 245, 255)',
+            oceancolor='#0f172a',
             showcountries=True,
-            countrycolor='rgb(204, 204, 204)',
+            countrycolor='#334155',
+            bgcolor='rgba(15, 23, 42, 0.4)'
         ),
         height=600,
-        template='plotly_white'
+        template='plotly_dark',
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        font=dict(color='#e2e8f0')
     )
     st.plotly_chart(fig_flow, use_container_width=True)
     
@@ -577,6 +1051,76 @@ with tab2:
             st.metric("Negara Paling Aktif", "N/A")
     with col_info3:
         st.metric("Total Serangan dari Peta", f"{location_attacks['total_attacks'].sum():,}")
+
+    st.markdown("---")
+    
+    # ==========================================================================
+    # VISUALISASI PYDECK - 3D Interactive Globe Map
+    # ==========================================================================
+    st.subheader("7b. Interactive 3D Attack Flow Map")
+    st.caption("Visualisasi 3D interaktif dari sumber serangan global - Gunakan mouse untuk zoom dan rotate")
+    
+    # Persiapan data untuk PyDeck
+    pydeck_data = location_attacks.copy()
+    pydeck_data = pydeck_data[pydeck_data['lat'] != 0]  # Filter invalid coordinates
+    
+    if len(pydeck_data) > 0:
+        # Normalize attack counts untuk visual yang lebih baik
+        max_attacks = pydeck_data['total_attacks'].max()
+        pydeck_data['elevation'] = (pydeck_data['total_attacks'] / max_attacks * 800000).astype(int)
+        pydeck_data['radius'] = (pydeck_data['total_attacks'] / max_attacks * 150000 + 50000).astype(int)
+        pydeck_data['color_r'] = (pydeck_data['total_attacks'] / max_attacks * 200 + 55).astype(int)
+        pydeck_data['color_g'] = 100
+        pydeck_data['color_b'] = (255 - pydeck_data['total_attacks'] / max_attacks * 155).astype(int)
+        
+        # Define layer dengan Column Layer untuk 3D bars
+        layer = pdk.Layer(
+            'ColumnLayer',
+            data=pydeck_data,
+            get_position=['lon', 'lat'],
+            get_elevation='elevation',
+            elevation_scale=1,
+            radius='radius',
+            get_fill_color=['color_r', 'color_g', 'color_b', 200],
+            pickable=True,
+            auto_highlight=True,
+        )
+        
+        # Define view state
+        view_state = pdk.ViewState(
+            latitude=20,
+            longitude=0,
+            zoom=1.2,
+            pitch=50,
+            bearing=0
+        )
+        
+        # Tooltip
+        tooltip = {
+            "html": "<b>{country_name}</b><br/>Total Attacks: {total_attacks:,}<br/>Successful: {successful_attacks:,}<br/>Data Compromised: {total_data_gb:.1f} GB",
+            "style": {
+                "backgroundColor": "rgba(15, 28, 46, 0.95)",
+                "color": "white",
+                "border": "1px solid rgba(59, 130, 246, 0.5)",
+                "borderRadius": "8px",
+                "padding": "12px",
+                "fontSize": "14px",
+                "fontFamily": "Inter, sans-serif"
+            }
+        }
+        
+        # Create deck
+        deck = pdk.Deck(
+            layers=[layer],
+            initial_view_state=view_state,
+            tooltip=tooltip,
+            map_style='mapbox://styles/mapbox/dark-v10',
+        )
+        
+        # Render dengan custom height
+        st.pydeck_chart(deck, use_container_width=True)
+    else:
+        st.warning("Tidak ada data lokasi yang tersedia untuk visualisasi PyDeck")
 
     st.markdown("---")
     
@@ -629,9 +1173,9 @@ with tab2:
             locationmode="country names",
             color="Jumlah Serangan", 
             hover_name="target_country",
-            color_continuous_scale=px.colors.sequential.YlOrRd, # Gradasi Kuning - Jingga - Merah
+            color_continuous_scale=[[0, '#581c87'], [0.5, '#8b5cf6'], [1, '#c084fc']],
             title=f"Negara Destinasi yang Paling Banyak Diserang oleh {selected_attacker_country}",
-            template='plotly_white'
+            template='plotly_dark'
         )
         
         fig_dest_map.update_layout(
@@ -639,10 +1183,18 @@ with tab2:
                 showframe=False, 
                 projection_type='natural earth',
                 showocean=True,
-                oceancolor='rgb(240, 248, 255)'
+                oceancolor='#0f172a',
+                bgcolor='rgba(15, 23, 42, 0.4)',
+                showlakes=True,
+                lakecolor='#0f172a',
+                showcountries=True,
+                countrycolor='#334155',
+                landcolor='#1e293b'
             ),
             margin={"r":0,"t":40,"l":0,"b":0},
-            height=550
+            height=550,
+            paper_bgcolor='rgba(30, 41, 59, 0.6)',
+            font=dict(color='#e2e8f0')
         )
         st.plotly_chart(fig_dest_map, use_container_width=True)
         
@@ -661,11 +1213,18 @@ with tab3:
     st.subheader("8. Heatmap Industri vs Jenis Serangan")
     heatmap_data = pd.crosstab(df_filtered['industry'], df_filtered['attack_type'])
     fig4 = px.imshow(
-        heatmap_data, text_auto=True, color_continuous_scale='Reds',
+        heatmap_data, text_auto=True, 
+        color_continuous_scale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
         labels=dict(x="Jenis Serangan", y="Industri", color="Jumlah Insiden"),
-        title="Matriks Kerentanan Sektor Industri", template='plotly_white', aspect='auto'
+        title="Matriks Kerentanan Sektor Industri", 
+        template='plotly_dark', 
+        aspect='auto'
     )
-    fig4.update_layout(height=600)
+    fig4.update_layout(
+        height=600,
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        font=dict(color='#e2e8f0')
+    )
     st.plotly_chart(fig4, use_container_width=True)
     
     st.markdown("---")
@@ -675,10 +1234,18 @@ with tab3:
     leak_data = df_filtered.groupby('target_system')['data_compromised_GB'].sum().reset_index()
     fig8 = px.bar(
         leak_data, x='target_system', y='data_compromised_GB', color='data_compromised_GB',
-        color_continuous_scale='Reds', labels={'target_system': 'Sistem Target', 'data_compromised_GB': 'Data Bocor (GB)'},
-        title="Volume Kebocoran Data Terbesar per Sistem", template='plotly_white'
+        color_continuous_scale=[[0, '#7c2d12'], [0.5, '#ea580c'], [1, '#fb923c']], 
+        labels={'target_system': 'Sistem Target', 'data_compromised_GB': 'Data Bocor (GB)'},
+        title="Volume Kebocoran Data Terbesar per Sistem", 
+        template='plotly_dark'
     )
-    fig8.update_layout(showlegend=False, height=500)
+    fig8.update_layout(
+        showlegend=False, 
+        height=500,
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        plot_bgcolor='rgba(15, 23, 42, 0.4)',
+        font=dict(color='#e2e8f0')
+    )
     st.plotly_chart(fig8, use_container_width=True)
     
     st.markdown("---")
@@ -687,8 +1254,18 @@ with tab3:
     st.subheader("10. Distribusi Target System")
     target_dist = df_filtered['target_system'].value_counts().reset_index()
     target_dist.columns = ['System', 'Count']
-    fig_target = px.pie(target_dist, values='Count', names='System', title="Proporsi Sistem yang Diserang", template='plotly_white', hole=0.4)
-    fig_target.update_layout(height=500)
+    fig_target = px.pie(
+        target_dist, values='Count', names='System', 
+        title="Proporsi Sistem yang Diserang", 
+        template='plotly_dark', 
+        hole=0.4, 
+        color_discrete_sequence=['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4']
+    )
+    fig_target.update_layout(
+        height=500,
+        paper_bgcolor='rgba(30, 41, 59, 0.6)',
+        font=dict(color='#e2e8f0')
+    )
     st.plotly_chart(fig_target, use_container_width=True)
 
 # ==============================================================================
@@ -706,8 +1283,8 @@ if show_data:
 
 st.markdown("---")
 st.markdown("""
-<div style='text-align: center; color: #64748b; padding: 20px;'>
-    <p><strong>Dashboard Visualisasi Data - UAS Cybersecurity Analysis</strong></p>
-    <p>Dibuat dengan Streamlit & Plotly</p>
+<div style='text-align: center; color: #ffffff; padding: 24px; background: rgba(30, 41, 59, 0.6); border-radius: 12px; margin-top: 2rem; border: 1px solid #334155; backdrop-filter: blur(10px);'>
+    <p style='font-size: 1rem; font-weight: 600; color: #f8fafc; margin-bottom: 0.5rem;'>🛡️ Cybersecurity Analytics Dashboard</p>
+    <p style='margin: 0; font-size: 0.9rem;'>Dibuat dengan Streamlit & Plotly | UAS Visualisasi Data</p>
 </div>
 """, unsafe_allow_html=True)
