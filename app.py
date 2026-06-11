@@ -12,7 +12,7 @@ st.set_page_config(
     page_title="Cybersecurity Dashboard", 
     page_icon="🛡️",
     layout="wide",
-    initial_sidebar_state="expanded"  # Sidebar always open by default
+    initial_sidebar_state="expanded"  # Sidebar permanently open
 )
 
 # Custom CSS - Professional Dark Theme
@@ -66,80 +66,43 @@ st.markdown("""
     }
     
     /* ========================================
-       SIDEBAR TOGGLE BUTTON - DOUBLE CHEVRON
+       HIDE SIDEBAR TOGGLE BUTTON COMPLETELY
        ======================================== */
-    /* Target both collapsed and base control */
+    /* Hide all possible toggle button variations */
     button[data-testid="collapsedControl"],
     button[data-testid="baseButton-header"],
-    button[kind="header"] {
-        display: flex !important;
-        visibility: visible !important;
-        position: fixed !important;
-        left: 0 !important;
-        top: 50% !important;
-        transform: translateY(-50%) !important;
-        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
-        color: white !important;
-        border: none !important;
-        border-radius: 0 12px 12px 0 !important;
-        padding: 20px 14px !important;
-        box-shadow: 4px 0 20px rgba(37, 99, 235, 0.7) !important;
-        transition: all 0.3s ease !important;
-        z-index: 999999 !important;
-        width: auto !important;
-        height: auto !important;
-        min-width: auto !important;
-        min-height: auto !important;
-        align-items: center !important;
-        justify-content: center !important;
-        opacity: 1 !important;
-        pointer-events: all !important;
-    }
-    
-    button[data-testid="collapsedControl"]:hover,
-    button[data-testid="baseButton-header"]:hover,
-    button[kind="header"]:hover {
-        background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%) !important;
-        box-shadow: 6px 0 28px rgba(37, 99, 235, 0.9) !important;
-        padding-right: 18px !important;
-        transform: translateY(-50%) scale(1.05) !important;
-    }
-    
-    /* Hide default icon in ALL possible buttons */
-    button[data-testid="collapsedControl"] svg,
-    button[data-testid="baseButton-header"] svg,
-    button[kind="header"] svg,
-    button[data-testid="collapsedControl"] img,
-    button[data-testid="baseButton-header"] img,
-    button[kind="header"] img {
+    button[kind="header"],
+    [data-testid="stSidebarNav"] button,
+    section[data-testid="stSidebar"] button[kind="header"] {
         display: none !important;
+        visibility: hidden !important;
         opacity: 0 !important;
+        pointer-events: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
     }
     
-    /* Create double chevron (>>) icon */
-    button[data-testid="collapsedControl"]::before,
-    button[data-testid="baseButton-header"]::before,
-    button[kind="header"]::before {
-        content: '››' !important;
-        display: flex !important;
-        font-size: 28px !important;
-        font-weight: 900 !important;
-        color: white !important;
-        line-height: 1 !important;
-        text-shadow: 0 2px 6px rgba(0,0,0,0.4) !important;
-        align-items: center !important;
-        justify-content: center !important;
+    /* Hide keyboard_double_arrow_left text */
+    section[data-testid="stSidebar"] button span,
+    section[data-testid="stSidebar"] [data-testid="stSidebarCollapse"],
+    [data-testid="stSidebarCollapse"] {
+        display: none !important;
+        visibility: hidden !important;
     }
     
-    /* Force display when sidebar collapsed */
-    [data-testid="stSidebar"][aria-expanded="false"] ~ * button[data-testid="collapsedControl"],
-    [data-testid="stSidebar"][aria-expanded="false"] ~ * button[data-testid="baseButton-header"],
-    [data-testid="collapsedControl"],
-    button[data-testid="baseButton-header"] {
-        display: flex !important;
-        opacity: 1 !important;
-        visibility: visible !important;
-        pointer-events: all !important;
+    /* Prevent sidebar from collapsing */
+    section[data-testid="stSidebar"] {
+        min-width: 21rem !important;
+        max-width: 21rem !important;
+        transform: none !important;
+        transition: none !important;
+    }
+    
+    section[data-testid="stSidebar"][aria-expanded="false"] {
+        transform: translateX(0) !important;
+        margin-left: 0 !important;
     }
     
     /* ========================================
@@ -434,50 +397,6 @@ st.markdown("""
         border: 1px solid rgba(59, 130, 246, 0.3) !important;
     }
 </style>
-
-<script>
-// Force sidebar toggle button to always be visible
-(function() {
-    // Function to ensure toggle button is visible
-    function ensureToggleButtonVisible() {
-        // Find all possible toggle button selectors
-        const selectors = [
-            'button[data-testid="collapsedControl"]',
-            'button[data-testid="baseButton-header"]',
-            'button[kind="header"]'
-        ];
-        
-        selectors.forEach(selector => {
-            const buttons = document.querySelectorAll(selector);
-            buttons.forEach(button => {
-                if (button) {
-                    button.style.display = 'flex';
-                    button.style.visibility = 'visible';
-                    button.style.opacity = '1';
-                    button.style.pointerEvents = 'all';
-                }
-            });
-        });
-    }
-    
-    // Run immediately
-    ensureToggleButtonVisible();
-    
-    // Run after a short delay
-    setTimeout(ensureToggleButtonVisible, 100);
-    setTimeout(ensureToggleButtonVisible, 500);
-    setTimeout(ensureToggleButtonVisible, 1000);
-    
-    // Run on any DOM mutations
-    const observer = new MutationObserver(ensureToggleButtonVisible);
-    observer.observe(document.body, { 
-        childList: true, 
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['style', 'class', 'aria-expanded']
-    });
-})();
-</script>
 """, unsafe_allow_html=True)
 
 st.markdown('<h1 class="dashboard-title">🛡️ CYBERSECURITY ANALYTICS</h1>', unsafe_allow_html=True)
@@ -536,7 +455,6 @@ except Exception as e:
 
 # 3. Sidebar untuk Filter Interaktif yang Lengkap
 st.sidebar.title("Panel Kontrol")
-st.sidebar.markdown("---")
 
 # Filter Tanggal dengan Multiple Options
 st.sidebar.subheader("Periode Waktu")
@@ -617,23 +535,77 @@ elif time_filter_type == "Hari":
         ]
 
 elif time_filter_type == "Jam":
-    available_hours = sorted(df['jam'].unique())
-    selected_hours = st.sidebar.multiselect(
-        "Pilih Jam (0-23)",
-        options=available_hours,
-        default=available_hours[:6] if len(available_hours) > 6 else available_hours,
-        format_func=lambda x: f"{x:02d}:00"
+    # Step 1: Select Year
+    available_years = sorted(df['timestamp'].dt.year.unique())
+    selected_year = st.sidebar.selectbox("Pilih Tahun", available_years, key="jam_year")
+    
+    # Step 2: Select Month
+    df_year = df[df['timestamp'].dt.year == selected_year]
+    available_months = sorted(df_year['timestamp'].dt.month.unique())
+    month_names = {1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 
+                   5: 'Mei', 6: 'Juni', 7: 'Juli', 8: 'Agustus',
+                   9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember'}
+    
+    selected_month = st.sidebar.selectbox(
+        "Pilih Bulan",
+        options=available_months,
+        format_func=lambda x: month_names[x],
+        key="jam_month"
     )
     
-    if selected_hours:
-        df_time_filtered = df[df['jam'].isin(selected_hours)]
-
-st.sidebar.markdown("---")
+    # Step 3: Select Day(s)
+    df_month = df[
+        (df['timestamp'].dt.year == selected_year) & 
+        (df['timestamp'].dt.month == selected_month)
+    ]
+    available_days = sorted(df_month['timestamp'].dt.day.unique())
+    
+    selected_days = st.sidebar.multiselect(
+        "Pilih Tanggal",
+        options=available_days,
+        default=available_days[:5] if len(available_days) > 5 else available_days,
+        key="jam_days"
+    )
+    
+    if selected_days:
+        # Step 4: Select Hour(s)
+        df_days = df[
+            (df['timestamp'].dt.year == selected_year) & 
+            (df['timestamp'].dt.month == selected_month) &
+            (df['timestamp'].dt.day.isin(selected_days))
+        ]
+        
+        available_hours = sorted(df_days['jam'].unique())
+        selected_hours = st.sidebar.multiselect(
+            "Pilih Jam (0-23)",
+            options=available_hours,
+            default=available_hours[:6] if len(available_hours) > 6 else available_hours,
+            format_func=lambda x: f"{x:02d}:00",
+            key="jam_hours"
+        )
+        
+        if selected_hours:
+            df_time_filtered = df[
+                (df['timestamp'].dt.year == selected_year) & 
+                (df['timestamp'].dt.month == selected_month) &
+                (df['timestamp'].dt.day.isin(selected_days)) &
+                (df['jam'].isin(selected_hours))
+            ]
+        else:
+            df_time_filtered = df_days
+    else:
+        df_time_filtered = df_month
 
 # Filter Industri
 st.sidebar.subheader("Industri")
-all_industries = st.sidebar.checkbox("Semua Industri", value=True, key="all_ind")
-if all_industries:
+
+industry_filter_type = st.sidebar.selectbox(
+    "Pilih Filter Industri",
+    ["Semua Industri", "Pilih Spesifik"],
+    key="ind_filter"
+)
+
+if industry_filter_type == "Semua Industri":
     selected_industries = df_time_filtered['industry'].unique().tolist()
 else:
     available_industries = sorted(df_time_filtered['industry'].unique().tolist())
@@ -647,8 +619,14 @@ else:
 
 # Filter Jenis Serangan
 st.sidebar.subheader("Jenis Serangan")
-all_attacks = st.sidebar.checkbox("Semua Jenis Serangan", value=True, key="all_att")
-if all_attacks:
+
+attack_filter_type = st.sidebar.selectbox(
+    "Pilih Filter Serangan",
+    ["Semua Jenis Serangan", "Pilih Spesifik"],
+    key="att_filter"
+)
+
+if attack_filter_type == "Semua Jenis Serangan":
     selected_attacks = df_time_filtered['attack_type'].unique().tolist()
 else:
     available_attacks = sorted(df_time_filtered['attack_type'].unique().tolist())
@@ -662,9 +640,10 @@ else:
 
 # Filter Outcome
 st.sidebar.subheader("Status Serangan")
+
 available_outcomes = df_time_filtered['outcome'].unique().tolist()
 selected_outcomes = st.sidebar.multiselect(
-    "Pilih Outcome",
+    "Pilih Status",
     options=available_outcomes,
     default=available_outcomes
 )
@@ -673,10 +652,11 @@ if not selected_outcomes:
 
 # Filter Severity
 st.sidebar.subheader("Tingkat Keparahan")
+
 min_sev = int(df_time_filtered['attack_severity'].min())
 max_sev = int(df_time_filtered['attack_severity'].max())
 severity_range = st.sidebar.slider(
-    "Severity Level",
+    "Pilih Rentang Severity",
     min_value=min_sev,
     max_value=max_sev,
     value=(min_sev, max_sev)
@@ -684,8 +664,14 @@ severity_range = st.sidebar.slider(
 
 # Filter Lokasi
 st.sidebar.subheader("Lokasi Penyerang")
-all_locations = st.sidebar.checkbox("Semua Lokasi", value=True, key="all_loc")
-if all_locations:
+
+location_filter_type = st.sidebar.selectbox(
+    "Pilih Filter Lokasi",
+    ["Semua Lokasi", "Pilih Spesifik"],
+    key="loc_filter"
+)
+
+if location_filter_type == "Semua Lokasi":
     selected_locations = df_time_filtered['location'].unique().tolist()
 else:
     available_locations = sorted(df_time_filtered['location'].unique().tolist())
@@ -699,8 +685,14 @@ else:
 
 # Filter Target System
 st.sidebar.subheader("Sistem Target")
-all_systems = st.sidebar.checkbox("Semua Sistem", value=True, key="all_sys")
-if all_systems:
+
+system_filter_type = st.sidebar.selectbox(
+    "Pilih Filter Sistem",
+    ["Semua Sistem", "Pilih Spesifik"],
+    key="sys_filter"
+)
+
+if system_filter_type == "Semua Sistem":
     selected_systems = df_time_filtered['target_system'].unique().tolist()
 else:
     available_systems = sorted(df_time_filtered['target_system'].unique().tolist())
@@ -711,8 +703,6 @@ else:
     )
     if not selected_systems:
         selected_systems = available_systems
-
-st.sidebar.markdown("---")
 
 # Terapkan semua filter
 df_filtered = df_time_filtered[
@@ -728,53 +718,201 @@ df_filtered = df_time_filtered[
 st.sidebar.success(f"Data Terfilter: **{len(df_filtered):,}** dari **{len(df):,}** records")
 
 # ==============================================================================
-# METRICS SUMMARY - KPI Cards
+# METRICS SUMMARY - KPI Cards dengan Custom Styling
 # ==============================================================================
-st.markdown("### Ringkasan Statistik")
-metric_col1, metric_col2, metric_col3, metric_col4, metric_col5 = st.columns(5)
 
-with metric_col1:
-    total_attacks = len(df_filtered)
-    st.metric(
-        label="Total Serangan",
-        value=f"{total_attacks:,}",
-        delta=f"{len(df_filtered[df_filtered['outcome']=='Success']):,} Berhasil"
-    )
+# Calculate metrics
+total_attacks = len(df_filtered)
+successful_attacks = len(df_filtered[df_filtered['outcome']=='Success'])
+success_rate = (successful_attacks / total_attacks * 100) if total_attacks > 0 else 0
+total_data_compromised = df_filtered['data_compromised_GB'].sum()
+avg_data = df_filtered['data_compromised_GB'].mean()
+avg_response_time = df_filtered['response_time_min'].mean()
+max_response_time = df_filtered['response_time_min'].max()
+avg_severity = df_filtered['attack_severity'].mean()
+max_severity = df_filtered['attack_severity'].max()
 
-with metric_col2:
-    success_rate = (len(df_filtered[df_filtered['outcome']=='Success']) / len(df_filtered) * 100) if len(df_filtered) > 0 else 0
-    st.metric(
-        label="Tingkat Keberhasilan",
-        value=f"{success_rate:.1f}%",
-        delta=f"{len(df_filtered[df_filtered['outcome']=='Success']):,} insiden",
-        delta_color="inverse"
-    )
+# Custom CSS for metric cards
+st.markdown("""
+<style>
+    .metric-card {
+        background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(59, 130, 246, 0.25) 100%);
+        border: 1px solid rgba(59, 130, 246, 0.5);
+        border-radius: 16px;
+        padding: 24px 20px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 40px rgba(59, 130, 246, 0.15);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(12px);
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6);
+        background-size: 200% 100%;
+        animation: shimmer 3s linear infinite;
+    }
+    
+    @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 32px rgba(59, 130, 246, 0.4), 0 0 60px rgba(59, 130, 246, 0.2);
+        border-color: rgba(59, 130, 246, 0.7);
+    }
+    
+    .metric-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: #ffffff;
+        text-shadow: 0 2px 12px rgba(59, 130, 246, 0.6);
+        margin-bottom: 8px;
+        line-height: 1;
+    }
+    
+    .metric-delta {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+        display: inline-block;
+        margin-top: 8px;
+    }
+    
+    .metric-delta.success {
+        background: rgba(16, 185, 129, 0.2);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    
+    .metric-delta.danger {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    
+    .metric-delta.info {
+        background: rgba(59, 130, 246, 0.2);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    
+    .metric-icon {
+        font-size: 1.2rem;
+        opacity: 0.8;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 2rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+        text-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+    }
+</style>
+""", unsafe_allow_html=True)
 
-with metric_col3:
-    total_data_compromised = df_filtered['data_compromised_GB'].sum()
-    st.metric(
-        label="Total Data Bocor",
-        value=f"{total_data_compromised:,.1f} GB",
-        delta=f"Avg: {df_filtered['data_compromised_GB'].mean():.1f} GB"
-    )
+# Section Title
+st.markdown('<div class="section-title">📊 Ringkasan Statistik</div>', unsafe_allow_html=True)
 
-with metric_col4:
-    avg_response_time = df_filtered['response_time_min'].mean()
-    st.metric(
-        label="Response Time",
-        value=f"{avg_response_time:.0f} min",
-        delta=f"Max: {df_filtered['response_time_min'].max():.0f} min"
-    )
+# Create 5 columns for metrics
+col1, col2, col3, col4, col5 = st.columns(5)
 
-with metric_col5:
-    avg_severity = df_filtered['attack_severity'].mean()
-    st.metric(
-        label="Rata-rata Severity",
-        value=f"{avg_severity:.1f}/10",
-        delta=f"Max: {df_filtered['attack_severity'].max()}"
-    )
+with col1:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-label">
+            <span class="metric-icon">🎯</span>
+            Total Serangan
+        </div>
+        <div class="metric-value">{total_attacks:,}</div>
+        <div class="metric-delta success">
+            ↑ {successful_attacks:,} Berhasil
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-st.markdown("---")
+with col2:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-label">
+            <span class="metric-icon">📈</span>
+            Tingkat Keberhasilan
+        </div>
+        <div class="metric-value">{success_rate:.1f}%</div>
+        <div class="metric-delta danger">
+            ↑ {successful_attacks:,} insiden
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col3:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-label">
+            <span class="metric-icon">💾</span>
+            Total Data Bocor
+        </div>
+        <div class="metric-value">{total_data_compromised:,.0f}</div>
+        <div class="metric-delta info">
+            ↑ Avg: {avg_data:.1f} GB
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col4:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-label">
+            <span class="metric-icon">⏱️</span>
+            Response Time
+        </div>
+        <div class="metric-value">{avg_response_time:.0f} min</div>
+        <div class="metric-delta info">
+            ↑ Max: {max_response_time:.0f} min
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col5:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-label">
+            <span class="metric-icon">⚠️</span>
+            Rata-rata Severity
+        </div>
+        <div class="metric-value">{avg_severity:.1f}/10</div>
+        <div class="metric-delta danger">
+            ↑ Max: {max_severity}
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("<br>", unsafe_allow_html=True)
 
 # ==============================================================================
 # TABS UNTUK ORGANISASI KONTEN
@@ -788,7 +926,7 @@ with tab1:
     st.markdown("### Analisis Jenis dan Pola Serangan")
     
     # Visualisasi 1: Distribusi Jenis Serangan
-    st.subheader("1. Distribusi Jenis Serangan")
+    st.subheader("Distribusi Jenis Serangan")
     attack_dist = df_filtered['attack_type'].value_counts().reset_index()
     attack_dist.columns = ['attack_type', 'count']
     fig1 = px.bar(
@@ -812,26 +950,43 @@ with tab1:
     st.markdown("---")
     
     # Visualisasi 2: Tingkat Keberhasilan Serangan
-    st.subheader("2. Tingkat Keberhasilan Serangan per Jenis")
-    fig2 = px.histogram(
-        df_filtered, x='attack_type', color='outcome', barmode='stack',
+    st.subheader("Tingkat Keberhasilan Serangan per Jenis")
+    
+    # Prepare data for grouped bar chart
+    success_failure_by_attack = df_filtered.groupby(['attack_type', 'outcome']).size().reset_index(name='count')
+    
+    fig2 = px.bar(
+        success_failure_by_attack, 
+        x='attack_type', 
+        y='count', 
+        color='outcome',
+        barmode='group',  # Changed to grouped
         color_discrete_map={'Success': '#ef4444', 'Failure': '#3b82f6'},
-        labels={'attack_type': 'Jenis Serangan', 'count': 'Jumlah Insiden'},
-        title="Proporsi Keberhasilan Serangan (Success vs Failure)",
+        labels={'attack_type': 'Jenis Serangan', 'count': 'Jumlah Insiden', 'outcome': 'Status'},
+        title="Perbandingan Keberhasilan dan Kegagalan Serangan per Jenis",
         template='plotly_dark'
     )
     fig2.update_layout(
         height=500,
         paper_bgcolor='rgba(30, 41, 59, 0.6)',
         plot_bgcolor='rgba(15, 23, 42, 0.4)',
-        font=dict(color='#e2e8f0')
+        font=dict(color='#e2e8f0'),
+        xaxis_tickangle=-45,
+        legend=dict(
+            title=dict(text='Status Serangan'),
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1
+        )
     )
     st.plotly_chart(fig2, use_container_width=True)
     
     st.markdown("---")
     
     # Visualisasi 3: Tren Serangan per Waktu
-    st.subheader("3. Tren Serangan per Waktu")
+    st.subheader("Tren Serangan per Waktu")
     df_trend = df_filtered.set_index('timestamp').resample('W').size().reset_index(name='jumlah_serangan')
     fig3 = px.line(
         df_trend, x='timestamp', y='jumlah_serangan', 
@@ -856,7 +1011,7 @@ with tab1:
     st.markdown("---")
     
     # Visualisasi 4: Analisis Berdasarkan Jam (Dibagi Gagal & Berhasil)
-    st.subheader("4. Analisis Tren Jam Serangan Berdasarkan Status (Success vs Failure)")
+    st.subheader("Analisis Tren Jam Serangan Berdasarkan Status (Success vs Failure)")
     
     all_hours = pd.DataFrame({'jam': range(24)})
     all_outcomes = pd.DataFrame({'outcome': ['Success', 'Failure']})
@@ -885,27 +1040,54 @@ with tab1:
     
     st.markdown("---")
     
-    # Visualisasi 5: Distribusi Berdasarkan Hari
-    st.subheader("5. Distribusi Serangan Berdasarkan Hari")
-    day_order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-    day_counts = df_filtered['hari'].value_counts().reindex(day_order).reset_index()
-    day_counts.columns = ['Hari', 'Jumlah']
+    # Visualisasi 5: Heatmap Hari × Jam Serangan
+    st.subheader("Heatmap Pola Serangan: Hari × Jam")
     
-    fig_day = px.bar(
-        day_counts, x='Hari', y='Jumlah',
-        labels={'Hari': 'Hari dalam Seminggu', 'Jumlah': 'Jumlah Serangan'},
-        title="Pola Serangan Berdasarkan Hari dalam Seminggu",
-        color='Jumlah', 
-        color_continuous_scale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']], 
+    # Prepare data for heatmap
+    day_order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    day_indo = {'Monday': 'Senin', 'Tuesday': 'Selasa', 'Wednesday': 'Rabu', 
+                'Thursday': 'Kamis', 'Friday': 'Jumat', 'Saturday': 'Sabtu', 'Sunday': 'Minggu'}
+    
+    # Create pivot table: rows=days, columns=hours, values=count of attacks
+    heatmap_data = df_filtered.groupby(['hari', 'jam']).size().reset_index(name='count')
+    heatmap_pivot = heatmap_data.pivot(index='hari', columns='jam', values='count').fillna(0)
+    
+    # Reorder days
+    heatmap_pivot = heatmap_pivot.reindex(day_order)
+    
+    # Rename days to Indonesian
+    heatmap_pivot.index = [day_indo.get(day, day) for day in heatmap_pivot.index]
+    
+    fig_heatmap = px.imshow(
+        heatmap_pivot,
+        labels=dict(x="Jam dalam Sehari", y="Hari dalam Seminggu", color="Jumlah Serangan"),
+        title="Intensitas Serangan Berdasarkan Hari dan Jam",
+        color_continuous_scale=[[0, '#0f172a'], [0.3, '#1e3a8a'], [0.6, '#3b82f6'], [0.8, '#60a5fa'], [1, '#93c5fd']],
+        aspect="auto",
         template='plotly_dark'
     )
-    fig_day.update_layout(
+    
+    fig_heatmap.update_layout(
         height=500,
         paper_bgcolor='rgba(30, 41, 59, 0.6)',
         plot_bgcolor='rgba(15, 23, 42, 0.4)',
-        font=dict(color='#e2e8f0')
+        font=dict(color='#e2e8f0'),
+        xaxis=dict(
+            tickmode='linear',
+            tick0=0,
+            dtick=2,
+            title='Jam (0-23)'
+        ),
+        yaxis=dict(
+            title='Hari'
+        )
     )
-    st.plotly_chart(fig_day, use_container_width=True)
+    
+    fig_heatmap.update_traces(
+        hovertemplate='<b>%{y}</b><br>Jam: %{x}:00<br>Jumlah Serangan: %{z}<extra></extra>'
+    )
+    
+    st.plotly_chart(fig_heatmap, use_container_width=True)
 
 # ==============================================================================
 # TAB 2: ANALISIS GEOGRAFIS
@@ -913,39 +1095,8 @@ with tab1:
 with tab2:
     st.markdown("### Analisis Geografis dan Lokasi Serangan")
     
-    # Visualisasi 6: Choropleth Map (Asal Penyerang)
-    st.subheader("6. Sebaran Lokasi Penyerang (Choropleth Map)")
-    loc_dist = df_filtered.groupby('location').size().reset_index(name='Total Serangan')
-    fig5 = px.choropleth(
-        loc_dist, locations="location", locationmode="country names",
-        color="Total Serangan", hover_name="location",
-        color_continuous_scale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
-        title="Peta Geografis Asal Negara Serangan",
-        template='plotly_dark'
-    )
-    fig5.update_layout(
-        geo=dict(
-            showframe=False, 
-            projection_type='natural earth',
-            bgcolor='rgba(15, 23, 42, 0.4)',
-            showocean=True,
-            oceancolor='#0f172a',
-            showlakes=True,
-            lakecolor='#0f172a',
-            showcountries=True,
-            countrycolor='#334155'
-        ),
-        margin={"r":0,"t":40,"l":0,"b":0},
-        height=600,
-        paper_bgcolor='rgba(30, 41, 59, 0.6)',
-        font=dict(color='#e2e8f0')
-    )
-    st.plotly_chart(fig5, use_container_width=True)
-    
-    st.markdown("---")
-    
-    # Visualisasi 7: Top 10 Lokasi
-    st.subheader("7. Top 10 Lokasi Penyerang")
+    # Visualisasi 6: Top 10 Lokasi Penyerang (dari chart 7 lama)
+    st.subheader("Top 10 Lokasi Penyerang")
     top_locations = df_filtered['location'].value_counts().head(10).reset_index()
     top_locations.columns = ['Lokasi', 'Jumlah']
     
@@ -953,6 +1104,8 @@ with tab2:
         top_locations, y='Lokasi', x='Jumlah', orientation='h',
         color='Jumlah',
         color_continuous_scale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
+        labels={'Lokasi': 'Negara Penyerang', 'Jumlah': 'Jumlah Serangan'},
+        title="Negara dengan Jumlah Serangan Terbanyak",
         template='plotly_dark'
     )
     fig_top_loc.update_layout(
@@ -967,60 +1120,233 @@ with tab2:
     
     st.markdown("---")
     
-    # Visualisasi 7b: Attack Flow Map - Visualisasi Aliran Serangan
-    st.subheader("7b. Visualisasi Aliran Serangan Global")
-    st.caption("Peta menunjukkan aliran serangan dari negara penyerang (location) dengan intensitas warna berdasarkan volume serangan")
+    # Visualisasi 7: Arc Map - Penyerang ke Target
+    st.subheader("Arc Map: Aliran Serangan Penyerang → Target")
+    st.caption("Visualisasi garis lengkung menunjukkan aliran serangan dari negara penyerang ke negara target")
     
     # Ambil koordinat negara
     country_coords = get_country_coordinates()
     
-    # Agregasi data serangan per lokasi
-    location_attacks = df_filtered.groupby('location').agg({
+    # Fungsi untuk extract target country dari IP
+    def extract_target_country(ip_series):
+        first_octet = ip_series.str.split('.').str[0].astype(int, errors='ignore').fillna(0)
+        conditions = [
+            (first_octet < 50),
+            (first_octet >= 50) & (first_octet < 100),
+            (first_octet >= 100) & (first_octet < 150),
+            (first_octet >= 150) & (first_octet < 200),
+            (first_octet >= 200)
+        ]
+        countries = ['USA', 'UK', 'Germany', 'Japan', 'Australia']
+        return np.select(conditions, countries, default='USA')
+    
+    # Prepare arc data
+    df_arc = df_filtered.copy()
+    df_arc['target_country'] = extract_target_country(df_arc['target_ip'])
+    
+    # Aggregate flows
+    arc_flows = df_arc.groupby(['location', 'target_country']).size().reset_index(name='flow_count')
+    arc_flows = arc_flows[arc_flows['location'] != arc_flows['target_country']]  # Remove self-attacks
+    
+    # Add coordinates
+    arc_flows['source_lat'] = arc_flows['location'].map(lambda x: country_coords.get(x, {}).get('lat', 0))
+    arc_flows['source_lon'] = arc_flows['location'].map(lambda x: country_coords.get(x, {}).get('lon', 0))
+    arc_flows['target_lat'] = arc_flows['target_country'].map(lambda x: country_coords.get(x, {}).get('lat', 0))
+    arc_flows['target_lon'] = arc_flows['target_country'].map(lambda x: country_coords.get(x, {}).get('lon', 0))
+    arc_flows['source_name'] = arc_flows['location'].map(lambda x: country_coords.get(x, {}).get('name', x))
+    arc_flows['target_name'] = arc_flows['target_country'].map(lambda x: country_coords.get(x, {}).get('name', x))
+    
+    # Filter valid coordinates
+    arc_flows = arc_flows[
+        (arc_flows['source_lat'] != 0) & 
+        (arc_flows['target_lat'] != 0)
+    ]
+    
+    # Get top flows for better visualization
+    arc_flows = arc_flows.nlargest(25, 'flow_count')
+    
+    if len(arc_flows) > 0:
+        # Create figure with Plotly Scattergeo
+        fig_arc = go.Figure()
+        
+        # Add arc lines (curved paths)
+        for idx, row in arc_flows.iterrows():
+            # Normalize flow count for line width
+            line_width = (row['flow_count'] / arc_flows['flow_count'].max() * 3) + 0.5
+            
+            # Determine color based on flow intensity
+            if row['flow_count'] > arc_flows['flow_count'].quantile(0.75):
+                line_color = 'rgba(239, 68, 68, 0.8)'  # Red for high volume
+            elif row['flow_count'] > arc_flows['flow_count'].quantile(0.5):
+                line_color = 'rgba(251, 146, 60, 0.7)'  # Orange for medium
+            else:
+                line_color = 'rgba(96, 165, 250, 0.6)'  # Blue for low
+            
+            fig_arc.add_trace(go.Scattergeo(
+                lon=[row['source_lon'], row['target_lon']],
+                lat=[row['source_lat'], row['target_lat']],
+                mode='lines',
+                line=dict(width=line_width, color=line_color),
+                opacity=0.7,
+                hovertemplate=f"<b>{row['source_name']} → {row['target_name']}</b><br>" +
+                             f"Serangan: {row['flow_count']:,}<extra></extra>",
+                showlegend=False
+            ))
+        
+        # Add source markers (attackers)
+        source_agg = arc_flows.groupby(['location', 'source_lat', 'source_lon', 'source_name']).agg({
+            'flow_count': 'sum'
+        }).reset_index()
+        
+        fig_arc.add_trace(go.Scattergeo(
+            lon=source_agg['source_lon'],
+            lat=source_agg['source_lat'],
+            mode='markers',
+            marker=dict(
+                size=source_agg['flow_count'] / source_agg['flow_count'].max() * 15 + 8,
+                color='#ef4444',
+                line=dict(width=2, color='#fee2e2'),
+                sizemode='diameter',
+                opacity=0.9
+            ),
+            text=source_agg.apply(
+                lambda x: f"<b>Penyerang: {x['source_name']}</b><br>Total Serangan: {x['flow_count']:,}",
+                axis=1
+            ),
+            hovertemplate='%{text}<extra></extra>',
+            name='Sumber Serangan',
+            showlegend=True
+        ))
+        
+        # Add target markers
+        target_agg = arc_flows.groupby(['target_country', 'target_lat', 'target_lon', 'target_name']).agg({
+            'flow_count': 'sum'
+        }).reset_index()
+        
+        fig_arc.add_trace(go.Scattergeo(
+            lon=target_agg['target_lon'],
+            lat=target_agg['target_lat'],
+            mode='markers',
+            marker=dict(
+                size=target_agg['flow_count'] / target_agg['flow_count'].max() * 15 + 8,
+                color='#3b82f6',
+                line=dict(width=2, color='#dbeafe'),
+                sizemode='diameter',
+                opacity=0.9
+            ),
+            text=target_agg.apply(
+                lambda x: f"<b>Target: {x['target_name']}</b><br>Total Serangan Diterima: {x['flow_count']:,}",
+                axis=1
+            ),
+            hovertemplate='%{text}<extra></extra>',
+            name='Target Serangan',
+            showlegend=True
+        ))
+        
+        # Update layout
+        fig_arc.update_layout(
+            title='Peta Aliran Serangan Global: Penyerang (Merah) → Target (Biru)',
+            geo=dict(
+                projection_type='orthographic',  # Globe view
+                showland=True,
+                landcolor='#1e293b',
+                coastlinecolor='#475569',
+                coastlinewidth=1,
+                showocean=True,
+                oceancolor='#0f172a',
+                showcountries=True,
+                countrycolor='#334155',
+                countrywidth=0.5,
+                bgcolor='rgba(15, 23, 42, 0.4)',
+                center=dict(lat=20, lon=10),  # Center view
+                projection=dict(
+                    rotation=dict(lon=0, lat=0, roll=0),
+                    scale=1
+                )
+            ),
+            height=700,
+            paper_bgcolor='rgba(30, 41, 59, 0.6)',
+            font=dict(color='#e2e8f0', size=12),
+            showlegend=True,
+            legend=dict(
+                x=0.02,
+                y=0.98,
+                bgcolor='rgba(15, 28, 46, 0.8)',
+                bordercolor='#3b82f6',
+                borderwidth=1
+            ),
+            template='plotly_dark'
+        )
+        
+        st.plotly_chart(fig_arc, use_container_width=True)
+        
+        # Add legend explanation
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            st.markdown("🔴 **Merah**: Negara Penyerang")
+        with col2:
+            st.markdown("🔵 **Biru**: Negara Target")
+        with col3:
+            st.markdown("📊 **Ketebalan Garis**: Volume Serangan")
+        
+        # Info box
+        st.info(f"🌐 Menampilkan **{len(arc_flows)}** aliran serangan teratas dari {len(source_agg)} negara penyerang ke {len(target_agg)} negara target.")
+    else:
+        st.warning("Tidak ada data aliran serangan yang tersedia untuk visualisasi Arc Map")
+    
+    st.markdown("---")
+    
+    # Visualisasi 8: Bubble Chart Negara yang Diserang
+    st.subheader("Bubble Chart Negara yang Diserang")
+    st.caption("Ukuran bubble menunjukkan volume data bocor (GB), warna menunjukkan jumlah serangan diterima")
+    
+    # Extract target countries and aggregate
+    df_target = df_filtered.copy()
+    df_target['target_country'] = extract_target_country(df_target['target_ip'])
+    
+    # Aggregate data per target country
+    target_attacks = df_target.groupby('target_country').agg({
         'attack_type': 'count',
         'data_compromised_GB': 'sum',
         'outcome': lambda x: (x == 'Success').sum()
     }).reset_index()
-    location_attacks.columns = ['location', 'total_attacks', 'total_data_gb', 'successful_attacks']
+    target_attacks.columns = ['target_country', 'total_attacks_received', 'total_data_compromised_GB', 'successful_attacks_received']
     
-    # Filter hanya lokasi yang ada di mapping
-    location_attacks = location_attacks[location_attacks['location'].isin(country_coords.keys())]
+    # Filter only countries in mapping
+    target_attacks = target_attacks[target_attacks['target_country'].isin(country_coords.keys())]
     
-    # Tambahkan koordinat
-    location_attacks['lat'] = location_attacks['location'].map(lambda x: country_coords.get(x, {}).get('lat', 0))
-    location_attacks['lon'] = location_attacks['location'].map(lambda x: country_coords.get(x, {}).get('lon', 0))
-    location_attacks['country_name'] = location_attacks['location'].map(lambda x: country_coords.get(x, {}).get('name', x))
+    # Add coordinates
+    target_attacks['lat'] = target_attacks['target_country'].map(lambda x: country_coords.get(x, {}).get('lat', 0))
+    target_attacks['lon'] = target_attacks['target_country'].map(lambda x: country_coords.get(x, {}).get('lon', 0))
+    target_attacks['country_name'] = target_attacks['target_country'].map(lambda x: country_coords.get(x, {}).get('name', x))
     
-    # Buat scatter mapbox untuk menunjukkan sumber serangan
-    fig_flow = go.Figure()
+    # Create bubble chart with size = data_compromised_GB
+    fig_target_bubble = px.scatter_geo(
+        target_attacks,
+        lat='lat',
+        lon='lon',
+        size='total_data_compromised_GB',  # Bubble size based on data leaked
+        color='total_attacks_received',      # Color based on number of attacks
+        hover_name='country_name',
+        hover_data={
+            'lat': False,
+            'lon': False,
+            'total_attacks_received': ':,',
+            'successful_attacks_received': ':,',
+            'total_data_compromised_GB': ':.1f'
+        },
+        size_max=50,
+        color_continuous_scale=[[0, '#6366f1'], [0.3, '#8b5cf6'], [0.6, '#d946ef'], [1, '#ec4899']],  # Purple gradient
+        labels={
+            'total_attacks_received': 'Serangan Diterima',
+            'successful_attacks_received': 'Serangan Berhasil Diterima',
+            'total_data_compromised_GB': 'Data Bocor (GB)'
+        },
+        title='Negara Target Serangan: Volume Data Bocor<br><sub>Ukuran bubble = Data bocor (GB), Warna = Jumlah serangan</sub>',
+        template='plotly_dark'
+    )
     
-    # Tambahkan marker untuk setiap negara penyerang
-    fig_flow.add_trace(go.Scattergeo(
-        lon=location_attacks['lon'],
-        lat=location_attacks['lat'],
-        text=location_attacks.apply(
-            lambda row: f"<b>{row['country_name']}</b><br>" +
-                       f"Total Serangan: {row['total_attacks']:,}<br>" +
-                       f"Serangan Berhasil: {row['successful_attacks']:,}<br>" +
-                       f"Data Bocor: {row['total_data_gb']:.1f} GB",
-            axis=1
-        ),
-        mode='markers',
-        marker=dict(
-            size=location_attacks['total_attacks'] / location_attacks['total_attacks'].max() * 50 + 10,
-            color=location_attacks['total_attacks'],
-            colorscale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
-            showscale=True,
-            colorbar=dict(title="Jumlah<br>Serangan", bgcolor='rgba(30, 41, 59, 0.8)', bordercolor='#334155', borderwidth=1),
-            line=dict(width=1, color='#60a5fa'),
-            sizemode='diameter'
-        ),
-        hovertemplate='%{text}<extra></extra>',
-        name='Sumber Serangan'
-    ))
-    
-    # Update layout untuk map
-    fig_flow.update_layout(
-        title='Peta Sumber Serangan Global<br><sub>Ukuran dan warna bubble menunjukkan volume serangan dari setiap negara</sub>',
+    fig_target_bubble.update_layout(
         geo=dict(
             projection_type='natural earth',
             showland=True,
@@ -1033,175 +1359,35 @@ with tab2:
             bgcolor='rgba(15, 23, 42, 0.4)'
         ),
         height=600,
-        template='plotly_dark',
         paper_bgcolor='rgba(30, 41, 59, 0.6)',
-        font=dict(color='#e2e8f0')
+        font=dict(color='#e2e8f0'),
+        coloraxis_colorbar=dict(
+            title="Serangan<br>Diterima",
+            bgcolor='rgba(30, 41, 59, 0.8)',
+            bordercolor='#334155',
+            borderwidth=1,
+            tickformat=','
+        )
     )
-    st.plotly_chart(fig_flow, use_container_width=True)
     
-    # Informasi tambahan
-    col_info1, col_info2, col_info3 = st.columns(3)
-    with col_info1:
-        st.metric("Total Negara Penyerang", len(location_attacks))
-    with col_info2:
-        if len(location_attacks) > 0:
-            top_attacker = location_attacks.nlargest(1, 'total_attacks').iloc[0]
-            st.metric("Negara Paling Aktif", f"{top_attacker['country_name']}")
-        else:
-            st.metric("Negara Paling Aktif", "N/A")
-    with col_info3:
-        st.metric("Total Serangan dari Peta", f"{location_attacks['total_attacks'].sum():,}")
-
-    st.markdown("---")
+    st.plotly_chart(fig_target_bubble, use_container_width=True)
     
-    # ==========================================================================
-    # VISUALISASI PYDECK - 3D Interactive Globe Map
-    # ==========================================================================
-    st.subheader("7b. Interactive 3D Attack Flow Map")
-    st.caption("Visualisasi 3D interaktif dari sumber serangan global - Gunakan mouse untuk zoom dan rotate")
-    
-    # Persiapan data untuk PyDeck
-    pydeck_data = location_attacks.copy()
-    pydeck_data = pydeck_data[pydeck_data['lat'] != 0]  # Filter invalid coordinates
-    
-    if len(pydeck_data) > 0:
-        # Normalize attack counts untuk visual yang lebih baik
-        max_attacks = pydeck_data['total_attacks'].max()
-        pydeck_data['elevation'] = (pydeck_data['total_attacks'] / max_attacks * 800000).astype(int)
-        pydeck_data['radius'] = (pydeck_data['total_attacks'] / max_attacks * 150000 + 50000).astype(int)
-        pydeck_data['color_r'] = (pydeck_data['total_attacks'] / max_attacks * 200 + 55).astype(int)
-        pydeck_data['color_g'] = 100
-        pydeck_data['color_b'] = (255 - pydeck_data['total_attacks'] / max_attacks * 155).astype(int)
-        
-        # Define layer dengan Column Layer untuk 3D bars
-        layer = pdk.Layer(
-            'ColumnLayer',
-            data=pydeck_data,
-            get_position=['lon', 'lat'],
-            get_elevation='elevation',
-            elevation_scale=1,
-            radius='radius',
-            get_fill_color=['color_r', 'color_g', 'color_b', 200],
-            pickable=True,
-            auto_highlight=True,
-        )
-        
-        # Define view state
-        view_state = pdk.ViewState(
-            latitude=20,
-            longitude=0,
-            zoom=1.2,
-            pitch=50,
-            bearing=0
-        )
-        
-        # Tooltip
-        tooltip = {
-            "html": "<b>{country_name}</b><br/>Total Attacks: {total_attacks:,}<br/>Successful: {successful_attacks:,}<br/>Data Compromised: {total_data_gb:.1f} GB",
-            "style": {
-                "backgroundColor": "rgba(15, 28, 46, 0.95)",
-                "color": "white",
-                "border": "1px solid rgba(59, 130, 246, 0.5)",
-                "borderRadius": "8px",
-                "padding": "12px",
-                "fontSize": "14px",
-                "fontFamily": "Inter, sans-serif"
-            }
-        }
-        
-        # Create deck
-        deck = pdk.Deck(
-            layers=[layer],
-            initial_view_state=view_state,
-            tooltip=tooltip,
-            map_style='mapbox://styles/mapbox/dark-v10',
-        )
-        
-        # Render dengan custom height
-        st.pydeck_chart(deck, use_container_width=True)
-    else:
-        st.warning("Tidak ada data lokasi yang tersedia untuk visualisasi PyDeck")
-
-    st.markdown("---")
-    
-    # ==========================================================================
-    # KODE BARU: VISUALISASI CHOROPLETH MAP UNTUK ALIRAN GEOGRAFI (ASAL KE TUJUAN)
-    # ==========================================================================
-    st.subheader("7c. Peta Destinasi Serangan Berdasarkan Negara Penyerang")
-    st.caption("Pilih Negara Penyerang dari dropdown untuk melihat peta negara mana saja yang menjadi target serangannya (berdasarkan analisis Target IP).")
-    
-    # 1. Logika Pemetaan Oktet Pertama IP Target ke Negara Tujuan secara Konsisten
-    def extract_target_country(ip_series):
-        # Ambil oktet pertama dari target_ip
-        first_octet = ip_series.str.split('.').str[0].astype(int, errors='ignore').fillna(0)
-        
-        # Kondisi pemetaan agar sebaran data terlihat proporsional dan realistis
-        conditions = [
-            (first_octet < 50),
-            (first_octet >= 50) & (first_octet < 100),
-            (first_octet >= 100) & (first_octet < 150),
-            (first_octet >= 150) & (first_octet < 200),
-            (first_octet >= 200)
-        ]
-        countries = ['United States', 'United Kingdom', 'Germany', 'Japan', 'Australia']
-        return np.select(conditions, countries, default='United States')
-
-    # Buat dataframe salinan untuk memproses pemetaan geografi target
-    df_choropleth_flow = df_filtered.copy()
-    df_choropleth_flow['target_country'] = extract_target_country(df_choropleth_flow['target_ip'])
-    
-    # 2. Membuat Dropdown Pilihan Negara Penyerang (Asal)
-    available_attackers = sorted(df_choropleth_flow['location'].unique().tolist())
-    
-    if available_attackers:
-        selected_attacker_country = st.selectbox(
-            "Pilih Negara Penyerang (Asal):", 
-            options=available_attackers,
-            index=0
-        )
-        
-        # Filter data: Tampilkan hanya data di mana kolom 'location' sama dengan negara yang dipilih
-        df_target_maps = df_choropleth_flow[df_choropleth_flow['location'] == selected_attacker_country]
-        
-        # Hitung jumlah serangan menuju negara target
-        target_counts = df_target_maps.groupby('target_country').size().reset_index(name='Jumlah Serangan')
-        
-        # 3. Membuat Choropleth Map khusus Tujuan
-        fig_dest_map = px.choropleth(
-            target_counts, 
-            locations="target_country", 
-            locationmode="country names",
-            color="Jumlah Serangan", 
-            hover_name="target_country",
-            color_continuous_scale=[[0, '#581c87'], [0.5, '#8b5cf6'], [1, '#c084fc']],
-            title=f"Negara Destinasi yang Paling Banyak Diserang oleh {selected_attacker_country}",
-            template='plotly_dark'
-        )
-        
-        fig_dest_map.update_layout(
-            geo=dict(
-                showframe=False, 
-                projection_type='natural earth',
-                showocean=True,
-                oceancolor='#0f172a',
-                bgcolor='rgba(15, 23, 42, 0.4)',
-                showlakes=True,
-                lakecolor='#0f172a',
-                showcountries=True,
-                countrycolor='#334155',
-                landcolor='#1e293b'
-            ),
-            margin={"r":0,"t":40,"l":0,"b":0},
-            height=550,
-            paper_bgcolor='rgba(30, 41, 59, 0.6)',
-            font=dict(color='#e2e8f0')
-        )
-        st.plotly_chart(fig_dest_map, use_container_width=True)
-        
-        # Tampilkan ringkasan teks interaktif di bawah peta
-        st.info(f"💡 **Analisis:** Saat ini Anda sedang melihat aktivitas serangan dari **{selected_attacker_country}**. Berdasarkan lalu lintas `target_ip`, penyerang menyebar ke **{len(target_counts)} negara target utama**.")
-    else:
-        st.warning("Tidak ada data lokasi penyerang yang tersedia dengan filter saat ini.")
+    # Info metrics for target countries
+    col_t1, col_t2, col_t3, col_t4 = st.columns(4)
+    with col_t1:
+        st.metric("Total Negara Target", len(target_attacks))
+    with col_t2:
+        if len(target_attacks) > 0:
+            most_attacked = target_attacks.nlargest(1, 'total_attacks_received').iloc[0]
+            st.metric("Paling Sering Diserang", f"{most_attacked['country_name']}")
+    with col_t3:
+        if len(target_attacks) > 0:
+            most_leaked = target_attacks.nlargest(1, 'total_data_compromised_GB').iloc[0]
+            st.metric("Data Paling Bocor", f"{most_leaked['country_name']}", 
+                     f"{most_leaked['total_data_compromised_GB']:.1f} GB")
+    with col_t4:
+        total_leaked = target_attacks['total_data_compromised_GB'].sum()
+        st.metric("Total Data Bocor", f"{total_leaked:.1f} GB")
 
 # ==============================================================================
 # TAB 3: ANALISIS SISTEM
@@ -1210,7 +1396,7 @@ with tab3:
     st.markdown("### Analisis Sistem dan Industri")
     
     # Visualisasi 8: Heatmap
-    st.subheader("8. Heatmap Industri vs Jenis Serangan")
+    st.subheader("Heatmap Industri vs Jenis Serangan")
     heatmap_data = pd.crosstab(df_filtered['industry'], df_filtered['attack_type'])
     fig4 = px.imshow(
         heatmap_data, text_auto=True, 
@@ -1229,29 +1415,57 @@ with tab3:
     
     st.markdown("---")
     
-    # Visualisasi 9: Data Bocor per Sistem
-    st.subheader("9. Data Bocor per Sistem Target")
+    # Visualisasi 9: Data Bocor per Sistem (Treemap)
+    st.subheader("Treemap Data Bocor per Sistem Target")
     leak_data = df_filtered.groupby('target_system')['data_compromised_GB'].sum().reset_index()
-    fig8 = px.bar(
-        leak_data, x='target_system', y='data_compromised_GB', color='data_compromised_GB',
-        color_continuous_scale=[[0, '#7c2d12'], [0.5, '#ea580c'], [1, '#fb923c']], 
-        labels={'target_system': 'Sistem Target', 'data_compromised_GB': 'Data Bocor (GB)'},
-        title="Volume Kebocoran Data Terbesar per Sistem", 
-        template='plotly_dark'
+    leak_data.columns = ['Sistem', 'Data Bocor (GB)']
+    
+    # Add percentage
+    leak_data['Persentase'] = (leak_data['Data Bocor (GB)'] / leak_data['Data Bocor (GB)'].sum() * 100).round(1)
+    
+    # Create treemap
+    fig8 = px.treemap(
+        leak_data, 
+        path=['Sistem'], 
+        values='Data Bocor (GB)',
+        color='Data Bocor (GB)',
+        color_continuous_scale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
+        title="Volume Kebocoran Data per Sistem Target",
+        template='plotly_dark',
+        hover_data={'Data Bocor (GB)': ':.1f', 'Persentase': ':.1f'}
     )
+    
+    # Customize text inside treemap boxes
+    fig8.update_traces(
+        texttemplate='<b>%{label}</b><br>%{value:.1f} GB<br>(%{percentRoot:.1f}%)',
+        textposition='middle center',
+        textfont=dict(size=14, color='white', family='Inter'),
+        marker=dict(
+            line=dict(width=2, color='#0f172a')
+        ),
+        hovertemplate='<b>%{label}</b><br>Data Bocor: %{value:.1f} GB<br>Persentase: %{percentRoot:.1f}%<extra></extra>'
+    )
+    
     fig8.update_layout(
-        showlegend=False, 
-        height=500,
+        height=600,
         paper_bgcolor='rgba(30, 41, 59, 0.6)',
-        plot_bgcolor='rgba(15, 23, 42, 0.4)',
-        font=dict(color='#e2e8f0')
+        font=dict(color='#e2e8f0'),
+        coloraxis_colorbar=dict(
+            title="Data Bocor<br>(GB)",
+            bgcolor='rgba(30, 41, 59, 0.8)',
+            bordercolor='#334155',
+            borderwidth=1,
+            tickformat='.1f'
+        ),
+        margin=dict(t=50, l=10, r=10, b=10)
     )
+    
     st.plotly_chart(fig8, use_container_width=True)
     
     st.markdown("---")
     
     # Visualisasi 10: Distribusi Target System
-    st.subheader("10. Distribusi Target System")
+    st.subheader("Distribusi Target System")
     target_dist = df_filtered['target_system'].value_counts().reset_index()
     target_dist.columns = ['System', 'Count']
     fig_target = px.pie(
